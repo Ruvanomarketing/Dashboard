@@ -1,13 +1,156 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RUVANO — Discover Beyond Ordinary</title>
 <style>
 :root{--navy:#073b70;--blue:#0877aa;--teal:#13b8aa;--mint:#e9fbf8;--ink:#102a43;--muted:#6c8295;--line:#e3edf2;--bg:#f5f9fb;--white:#fff;--shadow:0 14px 38px #123b5812}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.shell{min-height:100vh}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1.4px;color:var(--navy);font-size:22px}.brand img{width:43px;height:43px;object-fit:contain}.nav{display:flex;gap:8px;align-items:center}.nav button,.side button{border:0;background:transparent;color:#587084;padding:10px 13px;border-radius:10px;font-weight:650}.nav button.active,.nav button:hover{background:var(--mint);color:var(--navy)}.primary{background:linear-gradient(110deg,var(--teal),#0878aa);color:white!important;border:0;border-radius:11px;padding:11px 17px;font-weight:750;box-shadow:0 7px 18px #10a99b28}.wrap{max-width:1220px;margin:auto;padding:34px 24px}.hero{background:linear-gradient(120deg,#e8fbf7,#f8fcff 55%,#eaf3ff);border:1px solid #d8f0ee;border-radius:24px;padding:38px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px;overflow:hidden}.eyebrow{color:#0a9d99;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;font-size:11px}.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;margin:12px 0;color:var(--navy);letter-spacing:-2px}.hero p{color:#597184;max-width:560px;font-size:17px}.hero img{width:100%;border-radius:16px;mix-blend-mode:multiply}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:23px}.secondary{border:1px solid #c9dce7;background:#fff;color:var(--navy);padding:10px 16px;border-radius:11px;font-weight:700}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:34px 0 16px}.sectionhead h2{margin:0;color:var(--navy);font-size:25px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow)}.product-art{height:150px;border-radius:13px;background:linear-gradient(135deg,#e9f8f8,#eaf2ff);display:grid;place-items:center;font-size:53px;margin-bottom:14px}.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#e9f8f5;color:#07877e;font-size:11px;font-weight:800}.card h3{margin:9px 0 4px;font-size:17px}.card p{margin:5px 0;color:var(--muted);font-size:13px}.cardfoot{display:flex;justify-content:space-between;align-items:center;margin-top:15px}.linkbtn{border:0;background:transparent;color:#087da3;font-weight:800}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat{background:#fff;border:1px solid var(--line);padding:18px;border-radius:15px}.stat small{color:var(--muted);font-weight:650}.stat strong{display:block;font-size:27px;color:var(--navy);margin-top:4px}.dashboard{display:grid;grid-template-columns:220px 1fr;gap:22px}.side{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;height:max-content;position:sticky;top:94px}.side .label{font-size:10px;color:#91a4b1;font-weight:850;letter-spacing:1.4px;padding:12px}.side button{display:block;width:100%;text-align:left;margin:2px 0}.side button.active{background:#eaf8f7;color:#087b83}.dashmain{min-width:0}.dashhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.dashhead h1{margin:0;color:var(--navy);font-size:28px}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px;margin-top:17px}.panel h3{margin:0 0 14px;color:var(--navy)}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line)}th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}.status{padding:4px 8px;border-radius:99px;background:#edf7f3;color:#16845f;font-size:11px;font-weight:800}.status.pending{background:#fff6e7;color:#a86b09}.barrow{display:grid;grid-template-columns:100px 1fr 35px;align-items:center;gap:10px;margin:13px 0;font-size:12px}.bar{height:9px;background:#edf3f6;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#0878aa);border-radius:99px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:17px}.input{border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input{min-width:210px;flex:1}.hidden{display:none!important}.notice{background:#fff9eb;border:1px solid #f2dfb4;color:#87621c;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:16px}.footer{padding:35px 5vw;background:#092f56;color:#d6e6f0;margin-top:45px}.footer strong{font-size:19px}.footer p{color:#a9c1d0;font-size:13px}.tagline{color:#16b6a8;font-weight:750}.mobilemenu{display:none}
-@media(max-width:850px){.nav{display:none}.mobilemenu{display:block}.hero{grid-template-columns:1fr;padding:25px}.hero img{max-height:210px;object-fit:cover}.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.dashboard{grid-template-columns:1fr}.side{position:static;display:flex;overflow:auto;gap:5px}.side .label{display:none}.side button{white-space:nowrap;width:auto}.twocol{grid-template-columns:1fr}}
-@media(max-width:560px){.wrap{padding:22px 14px}.grid{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.hero h1{font-size:38px}.topbar{padding:0 15px}.brand{font-size:19px}.dashhead{align-items:flex-start;gap:10px;flex-direction:column}table{min-width:600px}.tablewrap{overflow:auto}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
+button,input,select{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+img{max-width:100%;height:auto}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #36b9b0;outline-offset:2px}
+.shell{min-height:100vh}
+.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw;position:sticky;top:0;z-index:5;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1.4px;color:var(--navy);font-size:22px;white-space:nowrap}
+.brand img{width:43px;height:43px;object-fit:contain}
+.nav{display:flex;gap:8px;align-items:center;min-width:0}
+.nav button,.side button{border:0;background:transparent;color:#587084;padding:10px 13px;border-radius:10px;font-weight:650}
+.nav button{white-space:nowrap}
+.nav button.active,.nav button:hover{background:var(--mint);color:var(--navy)}
+.primary{background:linear-gradient(110deg,var(--teal),#0878aa);color:white!important;border:0;border-radius:11px;padding:11px 17px;font-weight:750;box-shadow:0 7px 18px #10a99b28}
+.wrap{width:min(100%,1220px);max-width:1220px;margin:auto;padding:34px 24px}
+.hero{background:linear-gradient(120deg,#e8fbf7,#f8fcff 55%,#eaf3ff);border:1px solid #d8f0ee;border-radius:24px;padding:38px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px;overflow:hidden;min-width:0}
+.hero>div{min-width:0}
+.eyebrow{color:#0a9d99;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;font-size:11px}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;margin:12px 0;color:var(--navy);letter-spacing:-2px}
+.hero p{color:#597184;max-width:560px;font-size:17px}
+.hero img{display:block;width:100%;max-width:100%;height:auto;border-radius:16px;mix-blend-mode:multiply;object-fit:contain}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:23px}
+.secondary{border:1px solid #c9dce7;background:#fff;color:var(--navy);padding:10px 16px;border-radius:11px;font-weight:700}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:34px 0 16px;flex-wrap:wrap}
+.sectionhead h2{margin:0;color:var(--navy);font-size:25px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.grid>*{min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow);min-width:0;overflow-wrap:anywhere}
+.product-art{height:150px;border-radius:13px;background:linear-gradient(135deg,#e9f8f8,#eaf2ff);display:grid;place-items:center;font-size:clamp(38px,5vw,53px);margin-bottom:14px}
+.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#e9f8f5;color:#07877e;font-size:11px;font-weight:800}
+.card h3{margin:9px 0 4px;font-size:17px}
+.card p{margin:5px 0;color:var(--muted);font-size:13px}
+.cardfoot{display:flex;justify-content:space-between;align-items:center;margin-top:15px;gap:8px;flex-wrap:wrap}
+.linkbtn{border:0;background:transparent;color:#087da3;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{background:#fff;border:1px solid var(--line);padding:18px;border-radius:15px;min-width:0}
+.stat small{color:var(--muted);font-weight:650}
+.stat strong{display:block;font-size:27px;color:var(--navy);margin-top:4px}
+.dashboard{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px}
+.side{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;height:max-content;position:sticky;top:94px}
+.side .label{font-size:10px;color:#91a4b1;font-weight:850;letter-spacing:1.4px;padding:12px}
+.side button{display:block;width:100%;text-align:left;margin:2px 0}
+.side button.active{background:#eaf8f7;color:#087b83}
+.dashmain,.dashpage,.panel{min-width:0}
+.dashhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.dashhead h1{margin:0;color:var(--navy);font-size:28px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px;margin-top:17px}
+.panel h3{margin:0 0 14px;color:var(--navy)}
+.tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:590px;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line)}
+th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.status{padding:4px 8px;border-radius:99px;background:#edf7f3;color:#16845f;font-size:11px;font-weight:800}
+.status.pending{background:#fff6e7;color:#a86b09}
+.barrow{display:grid;grid-template-columns:100px minmax(0,1fr) 35px;align-items:center;gap:10px;margin:13px 0;font-size:12px}
+.bar{height:9px;background:#edf3f6;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#0878aa);border-radius:99px}
+.twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.input{border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink);max-width:100%;min-width:0}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;min-width:0}
+.toolbar input{min-width:210px;flex:1}
+.hidden{display:none!important}
+.notice{background:#fff9eb;border:1px solid #f2dfb4;color:#87621c;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:16px;overflow-wrap:anywhere}
+.footer{padding:35px 5vw;background:#092f56;color:#d6e6f0;margin-top:45px;overflow-wrap:anywhere}
+.footer strong{font-size:19px}
+.footer p{color:#a9c1d0;font-size:13px}
+.tagline{color:#16b6a8;font-weight:750}
+.mobilemenu{display:none}
+
+/* Tablet */
+@media(max-width:850px){
+  .topbar{height:66px;padding:0 18px;gap:10px}
+  .brand{font-size:18px;letter-spacing:1px;gap:7px}
+  .brand img{width:36px;height:36px}
+  .nav{display:none;position:absolute;left:12px;right:12px;top:60px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch;gap:4px}
+  .nav.mobile-open{display:flex}
+  .nav button{text-align:left;width:100%;padding:12px 13px}
+  .topbar>.primary:not(.mobilemenu){display:none}
+  .mobilemenu{display:block;padding:9px 13px;font-size:13px;white-space:nowrap}
+  .wrap{padding:25px 18px}
+  .hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:26px}
+  .hero img{width:100%;max-height:240px;object-fit:contain}
+  .hero h1{letter-spacing:-1.2px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard{grid-template-columns:minmax(0,1fr);gap:14px}
+  .side{position:static;display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap;padding:8px;scrollbar-width:thin}
+  .side button{display:inline-flex;flex:0 0 auto;width:auto;margin:0;padding:10px 12px}
+  .side .label{display:none}
+  .dashhead{gap:12px}
+  .dashhead h1{font-size:25px}
+  .panel{padding:17px}
+}
+
+/* Mobile */
+@media(max-width:600px){
+  body{font-size:14px}
+  .topbar{height:62px;padding:0 12px}
+  .brand{font-size:17px}
+  .brand img{width:32px;height:32px}
+  .wrap{padding:19px 13px}
+  .hero{padding:21px 17px;border-radius:18px;gap:12px}
+  .hero h1{font-size:clamp(32px,9vw,43px);line-height:1.04;margin:10px 0}
+  .hero p{font-size:14px;line-height:1.6}
+  .hero img{max-height:170px;border-radius:11px}
+  .actions{display:grid;grid-template-columns:1fr;gap:9px}
+  .actions button{width:100%;min-height:44px}
+  .sectionhead{align-items:flex-start;margin:25px 0 13px}
+  .sectionhead h2{font-size:21px}
+  .sectionhead>span{width:100%}
+  .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .card{padding:14px;border-radius:14px}
+  .product-art{height:125px;margin-bottom:11px}
+  .card h3{font-size:16px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat{padding:12px;border-radius:12px}
+  .stat small{font-size:10px}
+  .stat strong{font-size:21px}
+  .twocol{grid-template-columns:minmax(0,1fr);gap:10px}
+  .panel{padding:14px;margin-top:12px;border-radius:14px}
+  .panel h3{font-size:16px}
+  .dashhead h1{font-size:23px}
+  .dashhead .muted{font-size:12px}
+  .side{margin:0 -2px;padding:7px}
+  .side button{font-size:12px;padding:9px 10px}
+  .toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .toolbar input,.toolbar select,.toolbar button{width:100%;min-height:42px}
+  .notice{font-size:11px;padding:10px}
+  .footer{padding:27px 18px;margin-top:28px}
+  .footer p{font-size:12px}
+  .tablewrap{margin:0 -2px;width:calc(100% + 4px)}
+}
+
+/* Very small phones */
+@media(max-width:360px){
+  .topbar{padding:0 9px}
+  .brand{font-size:15px}
+  .mobilemenu{padding:8px 10px}
+  .hero{padding:18px 14px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat strong{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -15,62 +158,255 @@
 <header class="topbar">
   <div class="brand"><img src="ruvano-logo.webp" alt="RUVANO logo">RUVANO</div>
   <nav class="nav" id="topnav">
-    <button class="active" data-view="home">Discover</button><button data-view="products">Products</button><button data-view="about">About</button><button data-view="founder">Founder workspace</button>
+    <button class="active" data-view="home">Discover</button>
+    <button data-view="products">Products</button>
+    <button data-view="about">About</button>
+    <button data-view="founder">Founder workspace</button>
   </nav>
-  <button class="primary mobilemenu" onclick="showView('founder')">Workspace</button>
+  <button class="primary mobilemenu" id="mobileMenuBtn" aria-expanded="false" aria-controls="topnav" onclick="toggleMobileNav()">Menu ☰</button>
   <button class="primary" onclick="showView('founder')">Team dashboard ↗</button>
 </header>
+
 <main>
 <section id="home" class="view">
 <div class="wrap">
   <div class="hero">
-    <div><div class="eyebrow">Curated finds · Smarter choices</div><h1>Discover products worth knowing.</h1><p>From clever tech accessories to everyday essentials, RUVANO helps you explore useful finds and understand what makes them worth a closer look.</p><div class="actions"><button class="primary" onclick="showView('products')">Explore discoveries →</button><button class="secondary" onclick="showView('about')">How RUVANO works</button></div></div>
+    <div>
+      <div class="eyebrow">Curated finds · Smarter choices</div>
+      <h1>Discover products worth knowing.</h1>
+      <p>From clever tech accessories to everyday essentials, RUVANO helps you explore useful finds and understand what makes them worth a closer look.</p>
+      <div class="actions">
+        <button class="primary" onclick="showView('products')">Explore discoveries →</button>
+        <button class="secondary" onclick="showView('about')">How RUVANO works</button>
+      </div>
+    </div>
     <img src="ruvano-banner.webp" alt="RUVANO brand banner">
   </div>
-  <div class="sectionhead"><div><div class="eyebrow">Explore by interest</div><h2>Find your next useful thing</h2></div><span class="muted">A considered collection, not endless listings.</span></div>
-  <div class="grid">
-    <article class="card"><div class="product-art">⌘</div><span class="pill">TECH & GADGETS</span><h3>Smarter tech finds</h3><p>Accessories and devices that make everyday technology more useful.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Tech')">Explore tech →</button></div></article>
-    <article class="card"><div class="product-art">▤</div><span class="pill">DESK & PRODUCTIVITY</span><h3>Upgrade your workspace</h3><p>Thoughtful tools for a cleaner, more comfortable desk setup.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Desk')">Explore desk →</button></div></article>
-    <article class="card"><div class="product-art">✦</div><span class="pill">LIFESTYLE & HOME</span><h3>Useful everyday discoveries</h3><p>Small ideas and practical products for daily routines.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Lifestyle')">Explore lifestyle →</button></div></article>
+
+  <div class="sectionhead">
+    <div><div class="eyebrow">Explore by interest</div><h2>Find your next useful thing</h2></div>
+    <span class="muted">A considered collection, not endless listings.</span>
   </div>
-  <div class="sectionhead"><div><div class="eyebrow">Editor's shortlist</div><h2>Worth a closer look</h2></div><button class="secondary" onclick="showView('products')">View all</button></div>
+
+  <div class="grid">
+    <article class="card"><div class="product-art">✦</div><span class="pill">BEAUTY</span><h3>Beauty discoveries</h3><p>Explore beauty tools and accessories with clear, verified product information.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Beauty')">Explore beauty →</button></div></article>
+    <article class="card"><div class="product-art">💪</div><span class="pill">FITNESS</span><h3>Fitness essentials</h3><p>Discover practical workout accessories and fitness equipment.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Fitness')">Explore fitness →</button></div></article>
+    <article class="card"><div class="product-art">⌘</div><span class="pill">TECHNOLOGY</span><h3>Smarter tech finds</h3><p>Explore useful devices, gadgets and technology accessories.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Tech')">Explore tech →</button></div></article>
+  </div>
+
+  <div class="sectionhead">
+    <div><div class="eyebrow">Editor's shortlist</div><h2>Worth a closer look</h2></div>
+    <button class="secondary" onclick="showView('products')">View all</button>
+  </div>
   <div class="grid" id="homeProducts"></div>
   <div class="notice">Affiliate transparency: Some product links may be affiliate links. If you purchase through them, RUVANO may earn a commission at no additional cost to you. Product availability and prices can change; verify details with the seller.</div>
-</div></section>
-<section id="products" class="view hidden"><div class="wrap"><div class="eyebrow">RUVANO catalogue</div><h1 style="color:var(--navy);margin:5px 0 8px">Explore discoveries</h1><p class="muted">Browse sample product concepts. Replace these with verified products and approved affiliate links before publishing.</p><div class="toolbar"><input class="input" id="search" placeholder="Search products..." oninput="renderProducts()"><select class="input" id="category" onchange="renderProducts()"><option value="All">All categories</option><option>Tech</option><option>Desk</option><option>Lifestyle</option></select></div><div class="grid" id="productGrid"></div></div></section>
-<section id="about" class="view hidden"><div class="wrap"><div class="hero"><div><div class="eyebrow">About RUVANO</div><h1>Grow. Earn. Together.</h1><p>RUVANO is an independent product discovery brand built to help people find useful, interesting and thoughtfully selected products.</p><p>We research products, explain their practical value and connect readers to sellers. We aim to be clear about affiliate relationships and honest about product limitations.</p></div><img src="ruvano-logo.webp" alt="RUVANO logo" style="max-height:300px;object-fit:contain;background:#fff"></div><div class="twocol"><div class="panel"><h3>Our promise</h3><p class="muted">Curated recommendations, understandable information, transparent links and no invented product claims.</p></div><div class="panel"><h3>How we may earn</h3><p class="muted">Some links may be affiliate links. Commission eligibility depends on the advertiser and campaign terms. Clicking a link does not necessarily generate revenue.</p></div></div></div></section>
-<section id="founder" class="view hidden"><div class="wrap"><div class="dashboard">
-<aside class="side"><div class="label">RUVANO WORKSPACE</div><button class="active" data-dash="overview">◫ Overview</button><button data-dash="research">⌕ Product research</button><button data-dash="campaigns">↗ Campaigns</button><button data-dash="content">▣ Content studio</button><button data-dash="analytics">▥ Analytics</button><button data-dash="team">♙ Team</button></aside>
+</div>
+</section>
+
+<section id="products" class="view hidden">
+<div class="wrap">
+  <div class="eyebrow">RUVANO catalogue</div>
+  <h1 style="color:var(--navy);margin:5px 0 8px">Explore discoveries</h1>
+  <p class="muted">Browse sample product concepts. Replace these with verified products and approved affiliate links before publishing.</p>
+  <div class="toolbar">
+    <input class="input" id="search" placeholder="Search products..." oninput="renderProducts()">
+    <select class="input" id="category" onchange="renderProducts()">
+      <option value="All">All categories</option>
+      <option>Beauty</option>
+      <option>Fitness</option>
+      <option>Tech</option>
+    </select>
+  </div>
+  <div class="grid" id="productGrid"></div>
+</div>
+</section>
+
+<section id="about" class="view hidden">
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">About RUVANO</div>
+      <h1>Grow. Earn. Together.</h1>
+      <p>RUVANO is an independent product discovery brand built to help people find useful, interesting and thoughtfully selected products.</p>
+      <p>We research products, explain their practical value and connect readers to sellers. We aim to be clear about affiliate relationships and honest about product limitations.</p>
+    </div>
+    <img src="ruvano-logo.webp" alt="RUVANO logo" style="max-height:300px;object-fit:contain;background:#fff">
+  </div>
+  <div class="twocol">
+    <div class="panel"><h3>Our promise</h3><p class="muted">Curated recommendations, understandable information, transparent links and no invented product claims.</p></div>
+    <div class="panel"><h3>How we may earn</h3><p class="muted">Some links may be affiliate links. Commission eligibility depends on the advertiser and campaign terms. Clicking a link does not necessarily generate revenue.</p></div>
+  </div>
+</div>
+</section>
+
+<section id="founder" class="view hidden">
+<div class="wrap">
+<div class="dashboard">
+<aside class="side">
+  <div class="label">RUVANO WORKSPACE</div>
+  <button class="active" data-dash="overview">◫ Overview</button>
+  <button data-dash="research">⌕ Product research</button>
+  <button data-dash="campaigns">↗ Campaigns</button>
+  <button data-dash="content">▣ Content studio</button>
+  <button data-dash="analytics">▥ Analytics</button>
+  <button data-dash="team">♙ Team</button>
+</aside>
+
 <div class="dashmain">
-<div class="dashhead"><div><div class="eyebrow">Internal workspace · Prototype</div><h1 id="dashTitle">Founder overview</h1><div class="muted">Plan, review and coordinate RUVANO's affiliate workflow.</div></div><span class="pill">DEMO DATA</span></div>
+<div class="dashhead">
+  <div><div class="eyebrow">Internal workspace · Prototype</div><h1 id="dashTitle">Founder overview</h1><div class="muted">Plan, review and coordinate RUVANO's affiliate workflow.</div></div>
+  <span class="pill">DEMO DATA</span>
+</div>
+
 <div id="dash-overview" class="dashpage">
-<div class="stats"><div class="stat"><small>Products researched</small><strong>30</strong><small class="muted">Illustrative target</small></div><div class="stat"><small>Campaigns checked</small><strong>8</strong><small class="muted">Illustrative target</small></div><div class="stat"><small>Scripts drafted</small><strong>12</strong><small class="muted">Illustrative target</small></div><div class="stat"><small>Reels ready</small><strong>4</strong><small class="muted">Illustrative target</small></div></div>
-<div class="twocol"><div class="panel"><h3>Workflow progress</h3><div class="barrow"><span>Research</span><div class="bar"><i style="width:72%"></i></div><b>72%</b></div><div class="barrow"><span>Campaign checks</span><div class="bar"><i style="width:45%"></i></div><b>45%</b></div><div class="barrow"><span>Scripts</span><div class="bar"><i style="width:60%"></i></div><b>60%</b></div><div class="barrow"><span>Production</span><div class="bar"><i style="width:35%"></i></div><b>35%</b></div><p class="muted" style="font-size:11px">Example progress only. Not connected to your real accounts.</p></div><div class="panel"><h3>Next team actions</h3><p>☐ Verify product details and seller</p><p>☐ Confirm campaign traffic permissions</p><p>☐ Approve script and visual claims</p><p>☐ Add real tracking link after approval</p></div></div>
+  <div class="stats">
+    <div class="stat"><small>Products researched</small><strong>30</strong><small class="muted">Illustrative target</small></div>
+    <div class="stat"><small>Campaigns checked</small><strong>8</strong><small class="muted">Illustrative target</small></div>
+    <div class="stat"><small>Scripts drafted</small><strong>12</strong><small class="muted">Illustrative target</small></div>
+    <div class="stat"><small>Reels ready</small><strong>4</strong><small class="muted">Illustrative target</small></div>
+  </div>
+  <div class="twocol">
+    <div class="panel"><h3>Workflow progress</h3>
+      <div class="barrow"><span>Research</span><div class="bar"><i style="width:72%"></i></div><b>72%</b></div>
+      <div class="barrow"><span>Campaign checks</span><div class="bar"><i style="width:45%"></i></div><b>45%</b></div>
+      <div class="barrow"><span>Scripts</span><div class="bar"><i style="width:60%"></i></div><b>60%</b></div>
+      <div class="barrow"><span>Production</span><div class="bar"><i style="width:35%"></i></div><b>35%</b></div>
+      <p class="muted" style="font-size:11px">Example progress only. Not connected to your real accounts.</p>
+    </div>
+    <div class="panel"><h3>Next team actions</h3><p>☐ Verify product details and seller</p><p>☐ Confirm campaign traffic permissions</p><p>☐ Approve script and visual claims</p><p>☐ Add real tracking link after approval</p></div>
+  </div>
 </div>
-<div id="dash-research" class="dashpage hidden"><div class="panel"><h3>Product research tracker</h3><div class="toolbar"><input class="input" placeholder="Search research list..." oninput="filterTable(this,'researchTable')"><button class="primary" onclick="alert('Prototype: connect this form to your shared Google Sheet or database.')">＋ Add product</button></div><div class="tablewrap"><table id="researchTable"><thead><tr><th>Product concept</th><th>Category</th><th>Audience</th><th>Research score</th><th>Stage</th></tr></thead><tbody><tr><td>Adjustable laptop stand</td><td>Desk</td><td>Students / professionals</td><td>29 / 35</td><td><span class="status">Shortlist</span></td></tr><tr><td>Multi-port USB-C hub</td><td>Tech</td><td>Laptop users</td><td>27 / 35</td><td><span class="status">Shortlist</span></td></tr><tr><td>Travel cable organiser</td><td>Lifestyle</td><td>Travellers</td><td>23 / 35</td><td><span class="status pending">Review</span></td></tr></tbody></table></div></div></div>
-<div id="dash-campaigns" class="dashpage hidden"><div class="notice">Do not treat these as live Cuelinks campaigns. Enter only campaign details verified inside your approved Cuelinks account.</div><div class="panel"><h3>Affiliate campaign checklist</h3><div class="tablewrap"><table><thead><tr><th>Check</th><th>Required evidence</th><th>Status</th></tr></thead><tbody><tr><td>Payment model</td><td>CPC / CPS / CPA shown by advertiser</td><td><span class="status pending">To verify</span></td></tr><tr><td>Country</td><td>India traffic permitted</td><td><span class="status pending">To verify</span></td></tr><tr><td>Traffic source</td><td>Instagram / social permitted</td><td><span class="status pending">To verify</span></td></tr><tr><td>Organic traffic</td><td>Allowed in campaign terms</td><td><span class="status pending">To verify</span></td></tr><tr><td>Tracking & payout</td><td>Validation rules and payout conditions</td><td><span class="status pending">To verify</span></td></tr></tbody></table></div></div></div>
-<div id="dash-content" class="dashpage hidden"><div class="panel"><h3>Content pipeline</h3><div class="tablewrap"><table><thead><tr><th>Video concept</th><th>Format</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr><td>Desk setup: 3 useful upgrades</td><td>AI-assisted showcase</td><td>Creative</td><td><span class="status pending">Script</span></td></tr><tr><td>USB-C hub: what to check</td><td>Explainer</td><td>Marketing</td><td><span class="status pending">Research</span></td></tr><tr><td>Travel organiser use cases</td><td>Problem / solution</td><td>Creative</td><td><span class="status">Concept</span></td></tr></tbody></table></div></div><div class="panel"><h3>Script checklist</h3><p>☐ Hook in first 2–3 seconds</p><p>☐ Product features verified</p><p>☐ Visuals do not misrepresent the product</p><p>☐ Clear CTA and affiliate disclosure</p></div></div>
-<div id="dash-analytics" class="dashpage hidden"><div class="notice">Analytics is a layout preview. No Instagram, Cuelinks or website data is connected. Replace demo values with exported reports.</div><div class="stats"><div class="stat"><small>Reach</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Link clicks</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Valid clicks</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Validated revenue</small><strong>₹—</strong><small>Awaiting data</small></div></div><div class="panel"><h3>What to track</h3><p>Instagram: reach, plays, average watch time, shares, saves, profile visits.</p><p>Website: product page views, outbound clicks, click-through rate.</p><p>Cuelinks: reported clicks, validated clicks, conversions and approved earnings.</p></div></div>
-<div id="dash-team" class="dashpage hidden"><div class="panel"><h3>Four-founder workspace</h3><div class="tablewrap"><table><thead><tr><th>Role</th><th>Ownership</th><th>Weekly deliverable</th></tr></thead><tbody><tr><td>Product research</td><td>Product discovery & verification</td><td>10 researched products</td></tr><tr><td>Affiliate operations</td><td>Campaign rules & tracking</td><td>5–10 campaign checks</td></tr><tr><td>Marketing strategy</td><td>Hooks, scripts & captions</td><td>10 hooks + 5 scripts</td></tr><tr><td>AI creative production</td><td>AI visuals & editing</td><td>3–5 finished Reels</td></tr></tbody></table></div><p class="muted">Replace role labels with your four members' names when agreed.</p></div></div>
-</div></div></div></section>
+
+<div id="dash-research" class="dashpage hidden">
+  <div class="panel"><h3>Product research tracker</h3>
+    <div class="toolbar"><input class="input" placeholder="Search research list..." oninput="filterTable(this,'researchTable')"><button class="primary" onclick="alert('Prototype: connect this form to your shared Google Sheet or database.')">＋ Add product</button></div>
+    <div class="tablewrap"><table id="researchTable"><thead><tr><th>Product concept</th><th>Category</th><th>Audience</th><th>Research score</th><th>Stage</th></tr></thead><tbody>
+      <tr><td>Adjustable laptop stand</td><td>Desk</td><td>Students / professionals</td><td>29 / 35</td><td><span class="status">Shortlist</span></td></tr>
+      <tr><td>Multi-port USB-C hub</td><td>Tech</td><td>Laptop users</td><td>27 / 35</td><td><span class="status">Shortlist</span></td></tr>
+      <tr><td>Travel cable organiser</td><td>Lifestyle</td><td>Travellers</td><td>23 / 35</td><td><span class="status pending">Review</span></td></tr>
+    </tbody></table></div>
+  </div>
+</div>
+
+<div id="dash-campaigns" class="dashpage hidden">
+  <div class="notice">Do not treat these as live Cuelinks campaigns. Enter only campaign details verified inside your approved Cuelinks account.</div>
+  <div class="panel"><h3>Affiliate campaign checklist</h3><div class="tablewrap"><table><thead><tr><th>Check</th><th>Required evidence</th><th>Status</th></tr></thead><tbody>
+    <tr><td>Payment model</td><td>CPC / CPS / CPA shown by advertiser</td><td><span class="status pending">To verify</span></td></tr>
+    <tr><td>Country</td><td>India traffic permitted</td><td><span class="status pending">To verify</span></td></tr>
+    <tr><td>Traffic source</td><td>Instagram / social permitted</td><td><span class="status pending">To verify</span></td></tr>
+    <tr><td>Organic traffic</td><td>Allowed in campaign terms</td><td><span class="status pending">To verify</span></td></tr>
+    <tr><td>Tracking & payout</td><td>Validation rules and payout conditions</td><td><span class="status pending">To verify</span></td></tr>
+  </tbody></table></div></div>
+</div>
+
+<div id="dash-content" class="dashpage hidden">
+  <div class="panel"><h3>Content pipeline</h3><div class="tablewrap"><table><thead><tr><th>Video concept</th><th>Format</th><th>Owner</th><th>Status</th></tr></thead><tbody>
+    <tr><td>Beauty tools worth exploring</td><td>AI-assisted showcase</td><td>Creative</td><td><span class="status pending">Script</span></td></tr>
+    <tr><td>Fitness accessory guide</td><td>Explainer</td><td>Marketing</td><td><span class="status pending">Research</span></td></tr>
+    <tr><td>Useful tech discoveries</td><td>Product showcase</td><td>Creative</td><td><span class="status">Concept</span></td></tr>
+  </tbody></table></div></div>
+  <div class="panel"><h3>Script checklist</h3><p>☐ Hook in first 2–3 seconds</p><p>☐ Product features verified</p><p>☐ Visuals do not misrepresent the product</p><p>☐ Clear CTA and affiliate disclosure</p></div>
+</div>
+
+<div id="dash-analytics" class="dashpage hidden">
+  <div class="notice">Analytics is a layout preview. No Instagram, Cuelinks or website data is connected. Replace demo values with exported reports.</div>
+  <div class="stats"><div class="stat"><small>Reach</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Link clicks</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Valid clicks</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Validated revenue</small><strong>₹—</strong><small>Awaiting data</small></div></div>
+  <div class="panel"><h3>What to track</h3><p>Instagram: reach, plays, average watch time, shares, saves, profile visits.</p><p>Website: product page views, outbound clicks, click-through rate.</p><p>Cuelinks: reported clicks, validated clicks, conversions and approved earnings.</p></div>
+</div>
+
+<div id="dash-team" class="dashpage hidden">
+  <div class="panel"><h3>Four-founder workspace</h3><div class="tablewrap"><table><thead><tr><th>Role</th><th>Ownership</th><th>Weekly deliverable</th></tr></thead><tbody>
+    <tr><td>Product research</td><td>Product discovery & verification</td><td>10 researched products</td></tr>
+    <tr><td>Affiliate operations</td><td>Campaign rules & tracking</td><td>5–10 campaign checks</td></tr>
+    <tr><td>Marketing strategy</td><td>Hooks, scripts & captions</td><td>10 hooks + 5 scripts</td></tr>
+    <tr><td>AI creative production</td><td>AI visuals & editing</td><td>3–5 finished Reels</td></tr>
+  </tbody></table></div><p class="muted">Replace role labels with your four members' names when agreed.</p></div>
+</div>
+
+</div>
+</div>
+</div>
+</section>
 </main>
-<footer class="footer"><strong>RUVANO</strong><div class="tagline">Discover Beyond Ordinary.</div><p>Independent product discovery. Some links may be affiliate links; we may earn a commission when eligible actions occur.</p><p>© 2026 RUVANO · Prototype website</p></footer>
+
+<footer class="footer">
+  <strong>RUVANO</strong>
+  <div class="tagline">Discover Beyond Ordinary.</div>
+  <p>Independent product discovery. Some links may be affiliate links; we may earn a commission when eligible actions occur.</p>
+  <p>© 2026 RUVANO · Prototype website</p>
+</footer>
 </div>
+
 <script>
 const products=[
-{name:"Adjustable laptop stand",cat:"Desk",desc:"A workspace accessory to improve laptop positioning and desk organisation.",price:"Check seller for current price",icon:"💻",score:"Research example"},
-{name:"Multi-port USB-C hub",cat:"Tech",desc:"A compact way to add compatible ports to supported laptops.",price:"Check seller for current price",icon:"🔌",score:"Research example"},
-{name:"Travel cable organiser",cat:"Lifestyle",desc:"Keep chargers and small accessories organised while travelling.",price:"Check seller for current price",icon:"🎒",score:"Research example"},
-{name:"Rechargeable desk lamp",cat:"Desk",desc:"A flexible lighting option for study and work spaces.",price:"Check seller for current price",icon:"💡",score:"Research example"},
-{name:"Wireless charging stand",cat:"Tech",desc:"A desk-friendly charging concept; verify device compatibility.",price:"Check seller for current price",icon:"📱",score:"Research example"},
-{name:"Compact storage organiser",cat:"Lifestyle",desc:"A practical storage idea for everyday spaces.",price:"Check seller for current price",icon:"🧺",score:"Research example"}];
-function card(p){return `<article class="card"><div class="product-art">${p.icon}</div><span class="pill">${p.cat.toUpperCase()}</span><h3>${p.name}</h3><p>${p.desc}</p><div class="cardfoot"><small class="muted">${p.price}</small><button class="linkbtn" onclick="alert('Demo only: add a verified product page and approved affiliate URL before launch.')">View details →</button></div></article>`}
-function renderProducts(){let q=(document.getElementById('search')?.value||'').toLowerCase(),c=document.getElementById('category')?.value||'All';let list=products.filter(p=>(c==='All'||p.cat===c)&&(p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)));document.getElementById('productGrid').innerHTML=list.map(card).join('')||'<p>No matching products.</p>'}
-function filterProducts(c){showView('products');document.getElementById('category').value=c;renderProducts()}
-function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('#topnav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}
+{name:"Facial cleansing brush",cat:"Beauty",desc:"A skincare accessory concept; verify materials, suitability and seller claims.",price:"Check seller for current price",icon:"🫧"},
+{name:"Heatless curling set",cat:"Beauty",desc:"A hair styling accessory to research for materials and ease of use.",price:"Check seller for current price",icon:"🎀"},
+{name:"Resistance band set",cat:"Fitness",desc:"Compact exercise equipment; verify resistance levels and material quality.",price:"Check seller for current price",icon:"💪"},
+{name:"Adjustable skipping rope",cat:"Fitness",desc:"A simple fitness accessory; check handle quality and adjustability.",price:"Check seller for current price",icon:"🏃"},
+{name:"Multi-port USB-C hub",cat:"Tech",desc:"A compact way to add compatible ports to supported laptops.",price:"Check seller for current price",icon:"🔌"},
+{name:"Wireless earbuds",cat:"Tech",desc:"Audio accessories; verify battery, compatibility, warranty and seller.",price:"Check seller for current price",icon:"🎧"}
+];
+
+function card(p){
+return `<article class="card">
+<div class="product-art">${p.icon}</div>
+<span class="pill">${p.cat.toUpperCase()}</span>
+<h3>${p.name}</h3>
+<p>${p.desc}</p>
+<div class="cardfoot"><small class="muted">${p.price}</small>
+<button class="linkbtn" onclick="alert('Demo only: add a verified product page and approved affiliate URL before launch.')">View details →</button></div>
+</article>`;
+}
+
+function renderProducts(){
+const q=(document.getElementById('search')?.value||'').toLowerCase();
+const c=document.getElementById('category')?.value||'All';
+const list=products.filter(p=>(c==='All'||p.cat===c)&&(p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)));
+document.getElementById('productGrid').innerHTML=list.map(card).join('')||'<p>No matching products.</p>';
+}
+
+function filterProducts(c){
+showView('products');
+document.getElementById('category').value=c;
+renderProducts();
+}
+
+function toggleMobileNav(){
+const nav=document.getElementById('topnav');
+const btn=document.getElementById('mobileMenuBtn');
+const open=nav.classList.toggle('mobile-open');
+btn.setAttribute('aria-expanded',String(open));
+btn.textContent=open?'Close ✕':'Menu ☰';
+}
+
+function showView(id){
+document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('#topnav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+const nav=document.getElementById('topnav');
+const btn=document.getElementById('mobileMenuBtn');
+nav.classList.remove('mobile-open');
+if(btn){btn.setAttribute('aria-expanded','false');btn.textContent='Menu ☰';}
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
 document.querySelectorAll('#topnav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
-document.querySelectorAll('[data-dash]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-dash]').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.dashpage').forEach(x=>x.classList.add('hidden'));document.getElementById('dash-'+b.dataset.dash).classList.remove('hidden');document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^[◫⌕↗▣▥♙]\s*/, '')});
-function filterTable(input,id){let q=input.value.toLowerCase();document.querySelectorAll('#'+id+' tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')}
-document.getElementById('homeProducts').innerHTML=products.slice(0,3).map(card).join('');renderProducts();
+
+document.querySelectorAll('[data-dash]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-dash]').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+document.querySelectorAll('.dashpage').forEach(x=>x.classList.add('hidden'));
+document.getElementById('dash-'+b.dataset.dash).classList.remove('hidden');
+document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^[◫⌕↗▣▥♙]\s*/,'');
+});
+
+function filterTable(input,id){
+const q=input.value.toLowerCase();
+document.querySelectorAll('#'+id+' tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none');
+}
+
+document.getElementById('homeProducts').innerHTML=products.slice(0,3).map(card).join('');
+renderProducts();
 </script>
-</body></html>
+</body>
+</html>
