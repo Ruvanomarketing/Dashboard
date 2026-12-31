@@ -247,7 +247,7 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
   <button data-dash="research">⌕ Product research</button>
   <button data-dash="campaigns">↗ Campaigns</button>
   <button data-dash="content">▣ Content studio</button>
-  <button data-dash="analytics">▥ Analytics</button>
+  <button data-dash="analytics">▥ Performance</button>
   <button data-dash="team">♙ Team</button>
   <button data-dash="activity">◷ Activity log</button>
 </aside>
@@ -348,9 +348,40 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 </div>
 
 <div id="dash-analytics" class="dashpage hidden">
-  <div class="notice">Analytics is a layout preview. No Instagram, Cuelinks or website data is connected. Replace demo values with exported reports.</div>
-  <div class="stats"><div class="stat"><small>Reach</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Link clicks</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Valid clicks</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Validated revenue</small><strong>₹—</strong><small>Awaiting data</small></div></div>
-  <div class="panel"><h3>What to track</h3><p>Instagram: reach, plays, average watch time, shares, saves, profile visits.</p><p>Website: product page views, outbound clicks, click-through rate.</p><p>Cuelinks: reported clicks, validated clicks, conversions and approved earnings.</p></div>
+  <div class="panel">
+    <div class="sectionhead" style="margin-top:0"><div><h3>Product performance overview</h3><p class="muted">Manually enter figures from your website, Instagram and Cuelinks reports.</p></div><button class="secondary" type="button" onclick="loadPerformance()">Refresh</button></div>
+    <div class="stats">
+      <div class="stat"><small>Product views</small><strong id="perfViews">0</strong><small>Recorded views</small></div>
+      <div class="stat"><small>Outbound clicks</small><strong id="perfClicks">0</strong><small>Affiliate link clicks</small></div>
+      <div class="stat"><small>Click-through rate</small><strong id="perfCtr">0%</strong><small>Clicks ÷ views</small></div>
+      <div class="stat"><small>Conversions</small><strong id="perfConversions">0</strong><small>Reported conversions</small></div>
+      <div class="stat"><small>Reported earnings</small><strong id="perfReported">₹0.00</strong><small>Before validation</small></div>
+      <div class="stat"><small>Validated earnings</small><strong id="perfValidated">₹0.00</strong><small>Confirmed earnings</small></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>＋ Add / update daily performance</h3>
+    <p class="muted">Enter the figures for one product and one reporting date. Saving again for the same product/date updates that record.</p>
+    <form id="performanceForm">
+      <div class="twocol">
+        <label>Product<br><select class="input" id="perfProduct" required><option value="">Loading products…</option></select></label>
+        <label>Report date<br><input class="input" id="perfDate" type="date" required></label>
+        <label>Product views<br><input class="input" id="perfProductViews" type="number" min="0" step="1" value="0" required></label>
+        <label>Outbound affiliate clicks<br><input class="input" id="perfOutboundClicks" type="number" min="0" step="1" value="0" required></label>
+        <label>Conversions<br><input class="input" id="perfConversionsInput" type="number" min="0" step="1" value="0" required></label>
+        <label>Reported earnings (₹)<br><input class="input" id="perfReportedInput" type="number" min="0" step="0.01" value="0" required></label>
+        <label>Validated earnings (₹)<br><input class="input" id="perfValidatedInput" type="number" min="0" step="0.01" value="0" required></label>
+      </div>
+      <label style="display:block;margin-top:12px">Notes / source<br><textarea class="input" id="perfNotes" rows="2" style="width:100%" placeholder="e.g. Cuelinks report, Instagram insights, website analytics…"></textarea></label>
+      <div class="actions"><button class="primary" id="savePerformanceBtn" type="submit">Save performance</button><button class="secondary" type="button" onclick="resetPerformanceForm()">Clear</button></div>
+      <p class="muted" id="performanceMessage" role="status"></p>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="sectionhead" style="margin-top:0"><div><h3>Recorded performance</h3><p class="muted">Daily product-level history. Latest dates appear first.</p></div></div>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Product</th><th>Views</th><th>Clicks</th><th>CTR</th><th>Conversions</th><th>Reported ₹</th><th>Validated ₹</th><th>Actions</th></tr></thead><tbody id="performanceRows"><tr><td colspan="9">Sign in to load performance.</td></tr></tbody></table></div>
+  </div>
+  <p class="muted">These figures are manually entered, not live integrations. Keep source reports so entries can be checked. CTR is calculated as outbound clicks divided by product views.</p>
 </div>
 
 <div id="dash-activity" class="dashpage hidden">
@@ -431,6 +462,82 @@ async function loadActivityLog(){
   msg.textContent=(data||[]).length+" recent event(s). Showing up to 100.";
   rows.innerHTML=(data||[]).map(item=>`<tr><td>${esc(formatActivityDate(item.created_at))}</td><td>${esc(item.product_name||"Unknown product")}</td><td>${esc(activityLabel(item.action))}</td><td>${esc(item.summary||"—")}</td></tr>`).join("")||'<tr><td colspan="4">No activity recorded yet. Add or update a product to create the first entry.</td></tr>';
 }
+let performanceRowsCache=[];
+function moneyINR(value){return "₹"+Number(value||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function localDateValue(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function performanceCtr(clicks,views){return views>0?(clicks/views*100):0;}
+async function loadPerformanceProducts(){
+  const select=document.getElementById("perfProduct");
+  const {data,error}=await sb.from("products").select("id,product_name,status").order("product_name");
+  if(error){select.innerHTML='<option value="">Could not load products</option>';document.getElementById("performanceMessage").textContent=error.message;return;}
+  const eligible=(data||[]).filter(p=>p.status==="published");
+  select.innerHTML='<option value="">Select a published product</option>'+eligible.map(p=>`<option value="${p.id}">${esc(p.product_name)}</option>`).join("");
+  if(!eligible.length)select.innerHTML='<option value="">No published products yet</option>';
+}
+async function loadPerformance(){
+  if(!currentUser)return;
+  const body=document.getElementById("performanceRows");
+  body.innerHTML='<tr><td colspan="9">Loading performance…</td></tr>';
+  await loadPerformanceProducts();
+  const {data,error}=await sb.from("product_performance").select("id,product_id,report_date,product_views,outbound_clicks,conversions,reported_earnings,validated_earnings,notes,products(product_name)").order("report_date",{ascending:false}).limit(500);
+  if(error){body.innerHTML='<tr><td colspan="9">Could not load performance.</td></tr>';document.getElementById("performanceMessage").textContent=error.message;return;}
+  performanceRowsCache=data||[];
+  const totals=performanceRowsCache.reduce((a,r)=>({views:a.views+Number(r.product_views||0),clicks:a.clicks+Number(r.outbound_clicks||0),conversions:a.conversions+Number(r.conversions||0),reported:a.reported+Number(r.reported_earnings||0),validated:a.validated+Number(r.validated_earnings||0)}),{views:0,clicks:0,conversions:0,reported:0,validated:0});
+  document.getElementById("perfViews").textContent=totals.views.toLocaleString("en-IN");
+  document.getElementById("perfClicks").textContent=totals.clicks.toLocaleString("en-IN");
+  document.getElementById("perfCtr").textContent=performanceCtr(totals.clicks,totals.views).toFixed(2)+"%";
+  document.getElementById("perfConversions").textContent=totals.conversions.toLocaleString("en-IN");
+  document.getElementById("perfReported").textContent=moneyINR(totals.reported);
+  document.getElementById("perfValidated").textContent=moneyINR(totals.validated);
+  body.innerHTML=performanceRowsCache.map(r=>`<tr><td>${esc(r.report_date)}</td><td>${esc(r.products?.product_name||"Product")}</td><td>${Number(r.product_views||0).toLocaleString("en-IN")}</td><td>${Number(r.outbound_clicks||0).toLocaleString("en-IN")}</td><td>${performanceCtr(Number(r.outbound_clicks||0),Number(r.product_views||0)).toFixed(2)}%</td><td>${Number(r.conversions||0).toLocaleString("en-IN")}</td><td>${moneyINR(r.reported_earnings)}</td><td>${moneyINR(r.validated_earnings)}</td><td><button class="linkbtn" type="button" onclick="editPerformance('${r.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deletePerformance('${r.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="9">No performance records yet. Add your first daily report above.</td></tr>';
+}
+function resetPerformanceForm(){
+  document.getElementById("performanceForm").reset();
+  document.getElementById("perfDate").value=localDateValue();
+  ["perfProductViews","perfOutboundClicks","perfConversionsInput","perfReportedInput","perfValidatedInput"].forEach(id=>document.getElementById(id).value="0");
+  document.getElementById("performanceMessage").textContent="";
+}
+document.getElementById("performanceForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser)return;
+  const btn=document.getElementById("savePerformanceBtn"),msg=document.getElementById("performanceMessage");
+  const productId=document.getElementById("perfProduct").value,reportDate=document.getElementById("perfDate").value;
+  const integerIds=["perfProductViews","perfOutboundClicks","perfConversionsInput"];
+  const values=integerIds.map(id=>Number(document.getElementById(id).value));
+  if(!productId||!reportDate){msg.textContent="Select a product and report date.";return;}
+  if(values.some(v=>!Number.isInteger(v)||v<0)){msg.textContent="Views, clicks and conversions must be whole numbers of 0 or more.";return;}
+  const reported=Number(document.getElementById("perfReportedInput").value),validated=Number(document.getElementById("perfValidatedInput").value);
+  if(!Number.isFinite(reported)||reported<0||!Number.isFinite(validated)||validated<0){msg.textContent="Earnings must be 0 or more.";return;}
+  if(values[1]>values[0]&&values[0]>0){msg.textContent="Outbound clicks cannot exceed product views. Please check your figures.";return;}
+  btn.disabled=true;msg.textContent="Saving…";
+  const payload={product_id:productId,report_date:reportDate,product_views:values[0],outbound_clicks:values[1],conversions:values[2],reported_earnings:reported,validated_earnings:validated,notes:document.getElementById("perfNotes").value.trim()||null,recorded_by:currentUser.id,updated_at:new Date().toISOString()};
+  try{
+    const {error}=await sb.from("product_performance").upsert(payload,{onConflict:"product_id,report_date"});
+    if(error)throw error;
+    msg.textContent="Performance saved successfully.";
+    resetPerformanceForm();
+    await loadPerformance();
+  }catch(err){msg.textContent=err.message||"Could not save performance.";}
+  finally{btn.disabled=false;}
+});
+function editPerformance(id){
+  const r=performanceRowsCache.find(x=>x.id===id);if(!r)return;
+  document.getElementById("perfProduct").value=r.product_id;
+  document.getElementById("perfDate").value=r.report_date;
+  document.getElementById("perfProductViews").value=r.product_views;
+  document.getElementById("perfOutboundClicks").value=r.outbound_clicks;
+  document.getElementById("perfConversionsInput").value=r.conversions;
+  document.getElementById("perfReportedInput").value=r.reported_earnings;
+  document.getElementById("perfValidatedInput").value=r.validated_earnings;
+  document.getElementById("perfNotes").value=r.notes||"";
+  document.getElementById("performanceMessage").textContent="Editing this product/date. Save to update its record.";
+  document.getElementById("performanceForm").scrollIntoView({behavior:"smooth"});
+}
+async function deletePerformance(id){
+  if(!confirm("Delete this performance record?"))return;
+  const {error}=await sb.from("product_performance").delete().eq("id",id);
+  if(error){document.getElementById("performanceMessage").textContent=error.message;return;}
+  await loadPerformance();
+}
 async function uploadImage(file){if(!file)return null;if(file.size>5*1024*1024)throw Error("Image must be 5 MB or smaller.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Use JPG, PNG or WebP.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=`${crypto.randomUUID()}.${ext}`;const {error}=await sb.storage.from("product-images").upload(path,file,{cacheControl:"3600"});if(error)throw error;return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;}
 const scoreIds=["demand_score","problem_solving_score","visual_appeal_score","content_potential_score","price_attractiveness_score","trustworthiness_score","competition_opportunity_score"];
 const checkIds=["product_details_verified","seller_verified","price_verified","affiliate_campaign_verified","traffic_permissions_verified","claims_verified"];
@@ -479,6 +586,7 @@ document.querySelectorAll('.dashpage').forEach(x=>x.classList.add('hidden'));
 document.getElementById('dash-'+b.dataset.dash).classList.remove('hidden');
 document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^[◫⌕↗▣♙◷]\s*/,'');
 if(b.dataset.dash==="activity"&&currentUser)loadActivityLog();
+if(b.dataset.dash==="analytics"&&currentUser){document.getElementById("perfDate").value=localDateValue();loadPerformance();}
 });
 
 function filterTable(input,id){
