@@ -328,14 +328,41 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 </div>
 
 <div id="dash-campaigns" class="dashpage hidden">
-  <div class="notice">Do not treat these as live Cuelinks campaigns. Enter only campaign details verified inside your approved Cuelinks account.</div>
-  <div class="panel"><h3>Affiliate campaign checklist</h3><div class="tablewrap"><table><thead><tr><th>Check</th><th>Required evidence</th><th>Status</th></tr></thead><tbody>
-    <tr><td>Payment model</td><td>CPC / CPS / CPA shown by advertiser</td><td><span class="status pending">To verify</span></td></tr>
-    <tr><td>Country</td><td>India traffic permitted</td><td><span class="status pending">To verify</span></td></tr>
-    <tr><td>Traffic source</td><td>Instagram / social permitted</td><td><span class="status pending">To verify</span></td></tr>
-    <tr><td>Organic traffic</td><td>Allowed in campaign terms</td><td><span class="status pending">To verify</span></td></tr>
-    <tr><td>Tracking & payout</td><td>Validation rules and payout conditions</td><td><span class="status pending">To verify</span></td></tr>
-  </tbody></table></div></div>
+  <div class="notice">Record campaign terms only after checking the advertiser's current terms inside your approved affiliate account. A saved campaign is not automatically verified by RUVANO.</div>
+  <div class="panel">
+    <h3 id="campaignFormHeading">＋ Add affiliate campaign</h3>
+    <form id="campaignForm">
+      <input type="hidden" id="editingCampaignId">
+      <div class="twocol">
+        <label>Advertiser / brand<br><input class="input" id="cAdvertiser" required maxlength="160" style="width:100%" placeholder="Advertiser name"></label>
+        <label>Campaign name<br><input class="input" id="cName" required maxlength="180" style="width:100%"></label>
+        <label>Affiliate network<br><input class="input" id="cNetwork" value="Cuelinks" required maxlength="100" style="width:100%"></label>
+        <label>Campaign ID (optional)<br><input class="input" id="cCampaignId" maxlength="120" style="width:100%"></label>
+        <label>Linked product (optional)<br><select class="input" id="cProduct" style="width:100%"><option value="">No product linked</option></select></label>
+        <label>Payment model<br><select class="input" id="cPaymentModel" style="width:100%"><option value="CPC">CPC</option><option value="CPS">CPS</option><option value="CPA">CPA</option><option value="Other">Other</option></select></label>
+        <label>Commission / payout details<br><input class="input" id="cCommission" maxlength="240" style="width:100%" placeholder="e.g. rate, fixed payout, conditions"></label>
+        <label>Country / market<br><input class="input" id="cCountry" value="India" required maxlength="100" style="width:100%"></label>
+        <label>Tracking URL<br><input class="input" id="cTrackingUrl" type="url" style="width:100%" placeholder="Approved campaign tracking link"></label>
+        <label>Campaign terms URL<br><input class="input" id="cTermsUrl" type="url" style="width:100%" placeholder="Advertiser terms / campaign page"></label>
+        <label>Terms last checked<br><input class="input" id="cTermsChecked" type="date" style="width:100%"></label>
+        <label>Eligibility status<br><select class="input" id="cEligibility"><option value="pending">Pending verification</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select></label>
+        <label>Campaign status<br><select class="input" id="cStatus"><option value="research">Research</option><option value="active">Active</option><option value="paused">Paused</option><option value="expired">Expired</option></select></label>
+      </div>
+      <h4 style="margin:18px 0 8px">Traffic permissions — based on campaign terms</h4>
+      <div class="twocol">
+        <label><input type="checkbox" id="cInstagram"> Instagram traffic allowed</label>
+        <label><input type="checkbox" id="cSocial"> Other social traffic allowed</label>
+        <label><input type="checkbox" id="cOrganic"> Organic traffic allowed</label>
+      </div>
+      <label style="display:block;margin-top:12px">Notes / evidence<br><textarea class="input" id="cNotes" rows="3" style="width:100%" placeholder="Terms checked, restrictions, payout conditions, source notes…"></textarea></label>
+      <div class="actions"><button class="primary" id="saveCampaignBtn" type="submit">Save campaign</button><button class="secondary" type="button" onclick="resetCampaignForm()">Clear form</button></div>
+      <p class="muted" id="campaignMessage" role="status"></p>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="sectionhead" style="margin-top:0"><div><h3>Campaign register</h3><p class="muted">Manage advertiser terms, permissions and linked products.</p></div><button class="secondary" type="button" onclick="loadCampaigns()">Refresh</button></div>
+    <div class="tablewrap"><table><thead><tr><th>Advertiser / campaign</th><th>Product</th><th>Model</th><th>Eligibility</th><th>Status</th><th>Traffic</th><th>Actions</th></tr></thead><tbody id="campaignRows"><tr><td colspan="7">Sign in to load campaigns.</td></tr></tbody></table></div>
+  </div>
 </div>
 
 <div id="dash-content" class="dashpage hidden">
@@ -444,7 +471,7 @@ async function loadPublicProducts(){const {data,error}=await sb.from("products")
 function renderProducts(){const q=(document.getElementById("search")?.value||"").toLowerCase(),c=document.getElementById("category")?.value||"All";const list=dbProducts.filter(p=>(c==="All"||p.category===c)&&(p.product_name.toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q)));document.getElementById("productGrid").innerHTML=list.map(card).join("")||'<p class="muted">No matching products.</p>';}
 async function signInFounder(){const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value,msg=document.getElementById("authMessage");if(!email||!password){msg.textContent="Enter email and password.";return;}msg.textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){msg.textContent=error.message;return;}currentUser=data.user;document.getElementById("loginPassword").value="";await updateAuthUI();}
 async function signOutFounder(){const {error}=await sb.auth.signOut();if(error){document.getElementById("authMessage").textContent=error.message;return;}currentUser=null;await updateAuthUI();}
-async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes){await loadAdminProducts();await loadActivityLog();}}
+async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes){await loadAdminProducts();await loadActivityLog();await loadCampaigns();}}
 async function loadAdminProducts(){const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});if(error){document.getElementById("productMessage").textContent=error.message;return;}document.getElementById("adminProductRows").innerHTML=(data||[]).map(p=>`<tr><td>${esc(p.product_name)}</td><td>${esc(p.category)}</td><td>${p.research_score==null?"—":p.research_score+" / 35"}</td><td>${esc(p.approval_status||"draft")}</td><td>${esc(p.status)}</td><td><button class="linkbtn" onclick="editProduct('${p.id}')">Edit</button> <button class="linkbtn" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No products yet.</td></tr>';}
 function formatActivityDate(value){
   const d=new Date(value);
@@ -538,6 +565,95 @@ async function deletePerformance(id){
   if(error){document.getElementById("performanceMessage").textContent=error.message;return;}
   await loadPerformance();
 }
+let campaignCache=[];
+async function loadCampaignProducts(){
+  const select=document.getElementById("cProduct");
+  const {data,error}=await sb.from("products").select("id,product_name").order("product_name");
+  if(error){select.innerHTML='<option value="">Could not load products</option>';return;}
+  select.innerHTML='<option value="">No product linked</option>'+(data||[]).map(p=>`<option value="${p.id}">${esc(p.product_name)}</option>`).join("");
+}
+async function loadCampaigns(){
+  if(!currentUser)return;
+  const body=document.getElementById("campaignRows");
+  body.innerHTML='<tr><td colspan="7">Loading campaigns…</td></tr>';
+  await loadCampaignProducts();
+  const {data,error}=await sb.from("affiliate_campaigns").select("*,products(product_name)").order("created_at",{ascending:false});
+  if(error){body.innerHTML='<tr><td colspan="7">Could not load campaigns.</td></tr>';document.getElementById("campaignMessage").textContent=error.message;return;}
+  campaignCache=data||[];
+  body.innerHTML=campaignCache.map(c=>{
+    const traffic=[c.instagram_allowed?"Instagram":null,c.social_allowed?"Social":null,c.organic_allowed?"Organic":null].filter(Boolean).join(", ")||"Not recorded";
+    return `<tr><td><strong>${esc(c.advertiser_name)}</strong><br><span class="muted">${esc(c.campaign_name)}</span><br><small>${esc(c.network)}${c.campaign_id?" · "+esc(c.campaign_id):""}</small></td><td>${esc(c.products?.product_name||"—")}</td><td>${esc(c.payment_model)}</td><td>${esc(c.eligibility_status)}</td><td>${esc(c.campaign_status)}</td><td>${esc(traffic)}</td><td><button class="linkbtn" type="button" onclick="editCampaign('${c.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteCampaign('${c.id}')">Delete</button></td></tr>`;
+  }).join("")||'<tr><td colspan="7">No campaigns recorded yet. Add the first verified campaign above.</td></tr>';
+}
+function resetCampaignForm(){
+  document.getElementById("campaignForm").reset();
+  document.getElementById("editingCampaignId").value="";
+  document.getElementById("cNetwork").value="Cuelinks";
+  document.getElementById("cCountry").value="India";
+  document.getElementById("cEligibility").value="pending";
+  document.getElementById("cStatus").value="research";
+  document.getElementById("campaignFormHeading").textContent="＋ Add affiliate campaign";
+  document.getElementById("saveCampaignBtn").textContent="Save campaign";
+  document.getElementById("campaignMessage").textContent="";
+}
+document.getElementById("campaignForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser)return;
+  const btn=document.getElementById("saveCampaignBtn"),msg=document.getElementById("campaignMessage");
+  const id=document.getElementById("editingCampaignId").value;
+  const eligibility=document.getElementById("cEligibility").value,status=document.getElementById("cStatus").value;
+  if(status==="active"&&eligibility!=="verified"){msg.textContent="A campaign must be marked Verified before it can be Active.";return;}
+  const country=document.getElementById("cCountry").value.trim();
+  if(!country){msg.textContent="Enter the campaign's permitted country or market.";return;}
+  btn.disabled=true;msg.textContent="Saving campaign…";
+  const payload={
+    advertiser_name:document.getElementById("cAdvertiser").value.trim(),
+    campaign_name:document.getElementById("cName").value.trim(),
+    network:document.getElementById("cNetwork").value.trim(),
+    campaign_id:document.getElementById("cCampaignId").value.trim()||null,
+    product_id:document.getElementById("cProduct").value||null,
+    payment_model:document.getElementById("cPaymentModel").value,
+    commission_details:document.getElementById("cCommission").value.trim()||null,
+    country,
+    tracking_url:document.getElementById("cTrackingUrl").value.trim()||null,
+    campaign_terms_url:document.getElementById("cTermsUrl").value.trim()||null,
+    terms_checked_at:document.getElementById("cTermsChecked").value||null,
+    eligibility_status:eligibility,
+    campaign_status:status,
+    instagram_allowed:document.getElementById("cInstagram").checked,
+    social_allowed:document.getElementById("cSocial").checked,
+    organic_allowed:document.getElementById("cOrganic").checked,
+    notes:document.getElementById("cNotes").value.trim()||null,
+    updated_at:new Date().toISOString()
+  };
+  if(!id)payload.created_by=currentUser.id;
+  try{
+    const {error}=id?await sb.from("affiliate_campaigns").update(payload).eq("id",id):await sb.from("affiliate_campaigns").insert(payload);
+    if(error)throw error;
+    msg.textContent="Campaign saved successfully.";
+    resetCampaignForm();
+    await loadCampaigns();
+  }catch(err){msg.textContent=err.message||"Could not save campaign.";}
+  finally{btn.disabled=false;}
+});
+function editCampaign(id){
+  const c=campaignCache.find(x=>x.id===id);if(!c)return;
+  document.getElementById("editingCampaignId").value=c.id;
+  const fields={cAdvertiser:c.advertiser_name,cName:c.campaign_name,cNetwork:c.network,cCampaignId:c.campaign_id||"",cProduct:c.product_id||"",cPaymentModel:c.payment_model,cCommission:c.commission_details||"",cCountry:c.country,cTrackingUrl:c.tracking_url||"",cTermsUrl:c.campaign_terms_url||"",cTermsChecked:c.terms_checked_at||"",cEligibility:c.eligibility_status,cStatus:c.campaign_status,cNotes:c.notes||""};
+  Object.entries(fields).forEach(([id,value])=>document.getElementById(id).value=value);
+  document.getElementById("cInstagram").checked=!!c.instagram_allowed;
+  document.getElementById("cSocial").checked=!!c.social_allowed;
+  document.getElementById("cOrganic").checked=!!c.organic_allowed;
+  document.getElementById("campaignFormHeading").textContent="Edit affiliate campaign";
+  document.getElementById("saveCampaignBtn").textContent="Update campaign";
+  document.getElementById("campaignMessage").textContent="Editing selected campaign.";
+  document.getElementById("campaignForm").scrollIntoView({behavior:"smooth"});
+}
+async function deleteCampaign(id){
+  if(!confirm("Delete this campaign record?"))return;
+  const {error}=await sb.from("affiliate_campaigns").delete().eq("id",id);
+  if(error){document.getElementById("campaignMessage").textContent=error.message;return;}
+  await loadCampaigns();
+}
 async function uploadImage(file){if(!file)return null;if(file.size>5*1024*1024)throw Error("Image must be 5 MB or smaller.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Use JPG, PNG or WebP.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=`${crypto.randomUUID()}.${ext}`;const {error}=await sb.storage.from("product-images").upload(path,file,{cacheControl:"3600"});if(error)throw error;return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;}
 const scoreIds=["demand_score","problem_solving_score","visual_appeal_score","content_potential_score","price_attractiveness_score","trustworthiness_score","competition_opportunity_score"];
 const checkIds=["product_details_verified","seller_verified","price_verified","affiliate_campaign_verified","traffic_permissions_verified","claims_verified"];
@@ -586,6 +702,7 @@ document.querySelectorAll('.dashpage').forEach(x=>x.classList.add('hidden'));
 document.getElementById('dash-'+b.dataset.dash).classList.remove('hidden');
 document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^[◫⌕↗▣♙◷]\s*/,'');
 if(b.dataset.dash==="activity"&&currentUser)loadActivityLog();
+if(b.dataset.dash==="campaigns"&&currentUser)loadCampaigns();
 if(b.dataset.dash==="analytics"&&currentUser){document.getElementById("perfDate").value=localDateValue();loadPerformance();}
 });
 
