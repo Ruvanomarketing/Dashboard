@@ -446,6 +446,43 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
     <div class="tablewrap"><table><thead><tr><th>Date</th><th>Product</th><th>Views</th><th>Clicks</th><th>CTR</th><th>Conversions</th><th>Reported ₹</th><th>Validated ₹</th><th>Actions</th></tr></thead><tbody id="performanceRows"><tr><td colspan="9">Sign in to load performance.</td></tr></tbody></table></div>
   </div>
   <p class="muted">These figures are manually entered, not live integrations. Keep source reports so entries can be checked. CTR is calculated as outbound clicks divided by product views.</p>
+  <div class="panel">
+    <div class="sectionhead" style="margin-top:0"><div><h3>Content performance overview</h3><p class="muted">Manually record figures from Instagram Insights or the relevant platform analytics.</p></div><button class="secondary" type="button" onclick="loadContentPerformance()">Refresh</button></div>
+    <div class="stats">
+      <div class="stat"><small>Total reach</small><strong id="cpReach">0</strong><small>Recorded reach</small></div>
+      <div class="stat"><small>Total plays</small><strong id="cpPlays">0</strong><small>Recorded plays</small></div>
+      <div class="stat"><small>Engagement rate</small><strong id="cpEngagement">0%</strong><small>(Likes + comments + shares + saves) ÷ reach</small></div>
+      <div class="stat"><small>Total shares</small><strong id="cpShares">0</strong><small>Recorded shares</small></div>
+      <div class="stat"><small>Total saves</small><strong id="cpSaves">0</strong><small>Recorded saves</small></div>
+      <div class="stat"><small>Link clicks</small><strong id="cpClicks">0</strong><small>Recorded clicks</small></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>＋ Add / update content performance</h3>
+    <p class="muted">One record per content item and reporting date. Saving the same item/date updates that record.</p>
+    <form id="contentPerformanceForm">
+      <div class="twocol">
+        <label>Content item<br><select class="input" id="cpContent" required><option value="">Loading content…</option></select></label>
+        <label>Report date<br><input class="input" id="cpDate" type="date" required></label>
+        <label>Reach<br><input class="input" id="cpReachInput" type="number" min="0" step="1" value="0" required></label>
+        <label>Plays<br><input class="input" id="cpPlaysInput" type="number" min="0" step="1" value="0" required></label>
+        <label>Likes<br><input class="input" id="cpLikesInput" type="number" min="0" step="1" value="0" required></label>
+        <label>Comments<br><input class="input" id="cpCommentsInput" type="number" min="0" step="1" value="0" required></label>
+        <label>Shares<br><input class="input" id="cpSharesInput" type="number" min="0" step="1" value="0" required></label>
+        <label>Saves<br><input class="input" id="cpSavesInput" type="number" min="0" step="1" value="0" required></label>
+        <label>Profile visits<br><input class="input" id="cpVisitsInput" type="number" min="0" step="1" value="0" required></label>
+        <label>Link clicks<br><input class="input" id="cpClicksInput" type="number" min="0" step="1" value="0" required></label>
+      </div>
+      <label style="display:block;margin-top:12px">Notes / source<br><textarea class="input" id="cpNotes" rows="2" style="width:100%" placeholder="e.g. Instagram Insights screenshot / reporting period"></textarea></label>
+      <div class="actions"><button class="primary" id="saveContentPerformanceBtn" type="submit">Save content performance</button><button class="secondary" type="button" onclick="resetContentPerformanceForm()">Clear</button></div>
+      <p class="muted" id="cpMessage" role="status"></p>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Content performance history</h3>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Content</th><th>Reach</th><th>Plays</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Saves</th><th>Engagement</th><th>Clicks</th><th>Actions</th></tr></thead><tbody id="contentPerformanceRows"><tr><td colspan="11">Sign in to load content performance.</td></tr></tbody></table></div>
+    <p class="muted">Engagement rate is calculated as (likes + comments + shares + saves) ÷ reach × 100. These are manually entered platform figures, not a live Instagram integration.</p>
+  </div>
 </div>
 
 <div id="dash-activity" class="dashpage hidden">
@@ -791,6 +828,37 @@ async function deleteContentItem(id){
   document.getElementById("contentMessage").textContent="Content item deleted.";await loadContentItems();
 }
 
+let contentPerformanceCache=[];
+async function loadContentPerformance(){
+  if(!currentUser)return;
+  const rows=document.getElementById("contentPerformanceRows");
+  rows.innerHTML='<tr><td colspan="11">Loading content performance…</td></tr>';
+  const sel=document.getElementById("cpContent"),keep=sel.value;
+  const {data:items,error:itemError}=await sb.from("content_items").select("id,title").order("created_at",{ascending:false});
+  if(itemError){document.getElementById("cpMessage").textContent=itemError.message;rows.innerHTML='<tr><td colspan="11">Could not load content items.</td></tr>';return;}
+  sel.innerHTML='<option value="">Select content item</option>'+(items||[]).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("");if(keep)sel.value=keep;
+  const {data,error}=await sb.from("content_performance").select("*,content_items(title,content_type)").order("report_date",{ascending:false}).order("created_at",{ascending:false});
+  if(error){rows.innerHTML='<tr><td colspan="11">Could not load content performance.</td></tr>';document.getElementById("cpMessage").textContent=error.message;return;}
+  contentPerformanceCache=data||[];
+  const sum=k=>contentPerformanceCache.reduce((a,x)=>a+(Number(x[k])||0),0);
+  const reach=sum("reach"),eng=sum("likes")+sum("comments")+sum("shares")+sum("saves");
+  document.getElementById("cpReach").textContent=reach.toLocaleString();document.getElementById("cpPlays").textContent=sum("plays").toLocaleString();document.getElementById("cpEngagement").textContent=(reach?eng/reach*100:0).toFixed(2)+"%";document.getElementById("cpShares").textContent=sum("shares").toLocaleString();document.getElementById("cpSaves").textContent=sum("saves").toLocaleString();document.getElementById("cpClicks").textContent=sum("link_clicks").toLocaleString();
+  rows.innerHTML=contentPerformanceCache.map(x=>{const er=x.reach?((x.likes+x.comments+x.shares+x.saves)/x.reach*100):0;return `<tr><td>${esc(x.report_date)}</td><td><strong>${esc(x.content_items?.title||"Deleted content")}</strong><br><small>${esc(x.content_items?.content_type||"")}</small></td><td>${Number(x.reach).toLocaleString()}</td><td>${Number(x.plays).toLocaleString()}</td><td>${Number(x.likes).toLocaleString()}</td><td>${Number(x.comments).toLocaleString()}</td><td>${Number(x.shares).toLocaleString()}</td><td>${Number(x.saves).toLocaleString()}</td><td>${er.toFixed(2)}%</td><td>${Number(x.link_clicks).toLocaleString()}</td><td><button class="linkbtn" type="button" onclick="editContentPerformance('${x.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteContentPerformance('${x.id}')">Delete</button></td></tr>`;}).join("")||'<tr><td colspan="11">No content performance records yet.</td></tr>';
+}
+function resetContentPerformanceForm(){document.getElementById("contentPerformanceForm").reset();document.getElementById("contentPerformanceForm").dataset.editId="";document.getElementById("cpDate").value=localDateValue();document.getElementById("cpMessage").textContent="";document.getElementById("saveContentPerformanceBtn").textContent="Save content performance";}
+document.getElementById("contentPerformanceForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser){document.getElementById("cpMessage").textContent="Sign in first.";return;}
+  const msg=document.getElementById("cpMessage"),btn=document.getElementById("saveContentPerformanceBtn");btn.disabled=true;msg.textContent="Saving…";
+  const numericIds=["cpReachInput","cpPlaysInput","cpLikesInput","cpCommentsInput","cpSharesInput","cpSavesInput","cpVisitsInput","cpClicksInput"];
+  const vals=numericIds.map(id=>Number(document.getElementById(id).value));
+  if(vals.some(v=>!Number.isInteger(v)||v<0)){msg.textContent="Enter whole numbers greater than or equal to zero.";btn.disabled=false;return;}
+  const payload={content_id:document.getElementById("cpContent").value,report_date:document.getElementById("cpDate").value,reach:vals[0],plays:vals[1],likes:vals[2],comments:vals[3],shares:vals[4],saves:vals[5],profile_visits:vals[6],link_clicks:vals[7],notes:document.getElementById("cpNotes").value.trim()||null,recorded_by:currentUser.id,updated_at:new Date().toISOString()};
+  if(!payload.content_id||!payload.report_date){msg.textContent="Select a content item and report date.";btn.disabled=false;return;}
+  try{const id=document.getElementById("contentPerformanceForm").dataset.editId;let result;if(id){result=await sb.from("content_performance").update(payload).eq("id",id);}else{result=await sb.from("content_performance").upsert(payload,{onConflict:"content_id,report_date"});}if(result.error)throw result.error;msg.textContent="Content performance saved.";resetContentPerformanceForm();await loadContentPerformance();}catch(err){msg.textContent=err.message||"Could not save performance.";}finally{btn.disabled=false;}
+});
+function editContentPerformance(id){const x=contentPerformanceCache.find(v=>v.id===id);if(!x)return;document.getElementById("cpContent").value=x.content_id;document.getElementById("cpDate").value=x.report_date;const pairs={cpReachInput:x.reach,cpPlaysInput:x.plays,cpLikesInput:x.likes,cpCommentsInput:x.comments,cpSharesInput:x.shares,cpSavesInput:x.saves,cpVisitsInput:x.profile_visits,cpClicksInput:x.link_clicks,cpNotes:x.notes||""};Object.entries(pairs).forEach(([k,v])=>document.getElementById(k).value=v);document.getElementById("contentPerformanceForm").dataset.editId=id;document.getElementById("saveContentPerformanceBtn").textContent="Update content performance";document.getElementById("cpMessage").textContent="Editing selected record.";document.getElementById("contentPerformanceForm").scrollIntoView({behavior:"smooth"});}
+async function deleteContentPerformance(id){if(!confirm("Delete this content performance record?"))return;const {error}=await sb.from("content_performance").delete().eq("id",id);if(error){document.getElementById("cpMessage").textContent=error.message;return;}document.getElementById("cpMessage").textContent="Performance record deleted.";await loadContentPerformance();}
+
 const scoreIds=["demand_score","problem_solving_score","visual_appeal_score","content_potential_score","price_attractiveness_score","trustworthiness_score","competition_opportunity_score"];
 const checkIds=["product_details_verified","seller_verified","price_verified","affiliate_campaign_verified","traffic_permissions_verified","claims_verified"];
 function updateResearchTotal(){const vals=scoreIds.map(id=>Number(document.getElementById(id).value)||0);document.getElementById("researchTotal").textContent=vals.reduce((a,b)=>a+b,0);}
@@ -840,7 +908,7 @@ document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^
 if(b.dataset.dash==="activity"&&currentUser)loadActivityLog();
 if(b.dataset.dash==="campaigns"&&currentUser)loadCampaigns();
 if(b.dataset.dash==="content"&&currentUser)loadContentItems();
-if(b.dataset.dash==="analytics"&&currentUser){document.getElementById("perfDate").value=localDateValue();loadPerformance();}
+if(b.dataset.dash==="analytics"&&currentUser){document.getElementById("perfDate").value=localDateValue();document.getElementById("cpDate").value=localDateValue();loadPerformance();loadContentPerformance();}
 });
 
 function filterTable(input,id){
