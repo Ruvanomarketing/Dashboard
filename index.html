@@ -303,27 +303,27 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 <div class="actions"><button class="primary" id="saveProductBtn" type="submit">Save product</button><button class="secondary" type="button" onclick="resetProductForm()">Clear form</button></div><p class="muted" id="productMessage" role="status"></p></form>
 <div class="tablewrap"><table><thead><tr><th>Product</th><th>Category</th><th>Score</th><th>Approval</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminProductRows"></tbody></table></div></div>
 <div class="dashhead">
-  <div><div class="eyebrow">Internal workspace · Founder access</div><h1 id="dashTitle">Founder overview</h1><div class="muted">Plan, review and coordinate RUVANO's affiliate workflow.</div></div>
-  <span class="pill">DEMO DATA</span>
+  <div><div class="eyebrow">Internal workspace · Founder access</div><h1 id="dashTitle">Founder overview</h1><div class="muted">Live operational snapshot from your RUVANO workspace.</div></div>
+  <button class="secondary" type="button" onclick="loadFounderDashboard()">↻ Refresh dashboard</button>
 </div>
 
 <div id="dash-overview" class="dashpage">
-  <div class="stats">
-    <div class="stat"><small>Products researched</small><strong>30</strong><small class="muted">Illustrative target</small></div>
-    <div class="stat"><small>Campaigns checked</small><strong>8</strong><small class="muted">Illustrative target</small></div>
-    <div class="stat"><small>Scripts drafted</small><strong>12</strong><small class="muted">Illustrative target</small></div>
-    <div class="stat"><small>Reels ready</small><strong>4</strong><small class="muted">Illustrative target</small></div>
+  <p class="muted" id="dashboardMessage" role="status">Sign in to load live workspace metrics.</p>
+  <div class="stats" id="dashboardStats">
+    <div class="stat"><small>Products</small><strong id="v12Products">—</strong><small class="muted">Approved / published</small></div>
+    <div class="stat"><small>Campaigns</small><strong id="v12Campaigns">—</strong><small class="muted">Verified / active</small></div>
+    <div class="stat"><small>Content</small><strong id="v12Content">—</strong><small class="muted">Ready / published</small></div>
+    <div class="stat"><small>Open tasks</small><strong id="v12Tasks">—</strong><small class="muted">In progress / review</small></div>
   </div>
   <div class="twocol">
-    <div class="panel"><h3>Workflow progress</h3>
-      <div class="barrow"><span>Research</span><div class="bar"><i style="width:72%"></i></div><b>72%</b></div>
-      <div class="barrow"><span>Campaign checks</span><div class="bar"><i style="width:45%"></i></div><b>45%</b></div>
-      <div class="barrow"><span>Scripts</span><div class="bar"><i style="width:60%"></i></div><b>60%</b></div>
-      <div class="barrow"><span>Production</span><div class="bar"><i style="width:35%"></i></div><b>35%</b></div>
-      <p class="muted" style="font-size:11px">Example progress only. Not connected to your real accounts.</p>
-    </div>
-    <div class="panel"><h3>Next team actions</h3><p>☐ Verify product details and seller</p><p>☐ Confirm campaign traffic permissions</p><p>☐ Approve script and visual claims</p><p>☐ Add real tracking link after approval</p></div>
+    <div class="panel"><h3>Product pipeline</h3><div class="barrow"><span>Approved</span><b id="v12Approved">—</b></div><div class="barrow"><span>Published</span><b id="v12Published">—</b></div><div class="barrow"><span>Under research</span><b id="v12Research">—</b></div></div>
+    <div class="panel"><h3>Campaign pipeline</h3><div class="barrow"><span>Verified</span><b id="v12Verified">—</b></div><div class="barrow"><span>Pending</span><b id="v12Pending">—</b></div><div class="barrow"><span>Active</span><b id="v12Active">—</b></div><div class="barrow"><span>Expired</span><b id="v12Expired">—</b></div></div>
   </div>
+  <div class="twocol">
+    <div class="panel"><h3>Content pipeline</h3><div class="barrow"><span>Ideas</span><b id="v12Ideas">—</b></div><div class="barrow"><span>Scripts</span><b id="v12Scripts">—</b></div><div class="barrow"><span>Editing</span><b id="v12Editing">—</b></div><div class="barrow"><span>Ready</span><b id="v12Ready">—</b></div><div class="barrow"><span>Published</span><b id="v12ContentPublished">—</b></div></div>
+    <div class="panel"><h3>Team tasks</h3><div class="barrow"><span>Open</span><b id="v12OpenTasks">—</b></div><div class="barrow"><span>In progress</span><b id="v12InProgress">—</b></div><div class="barrow"><span>Awaiting review</span><b id="v12Review">—</b></div><div class="barrow"><span>Overdue</span><b id="v12Overdue">—</b></div></div>
+  </div>
+  <div class="panel"><h3>Recorded affiliate performance</h3><div class="stats"><div class="stat"><small>Product views</small><strong id="v12Views">—</strong></div><div class="stat"><small>Outbound clicks</small><strong id="v12Clicks">—</strong></div><div class="stat"><small>Conversions</small><strong id="v12Conversions">—</strong></div><div class="stat"><small>Validated earnings</small><strong id="v12Earnings">—</strong></div></div><p class="muted">Based on manually entered performance records, not live Cuelinks or Instagram integrations.</p></div>
 </div>
 
 <div id="dash-research" class="dashpage hidden">
@@ -585,7 +585,7 @@ async function loadPublicProducts(){const {data,error}=await sb.from("products")
 function renderProducts(){const q=(document.getElementById("search")?.value||"").toLowerCase(),c=document.getElementById("category")?.value||"All";const list=dbProducts.filter(p=>(c==="All"||p.category===c)&&(p.product_name.toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q)));document.getElementById("productGrid").innerHTML=list.map(card).join("")||'<p class="muted">No matching products.</p>';}
 async function signInFounder(){const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value,msg=document.getElementById("authMessage");if(!email||!password){msg.textContent="Enter email and password.";return;}msg.textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){msg.textContent=error.message;return;}currentUser=data.user;document.getElementById("loginPassword").value="";await updateAuthUI();}
 async function signOutFounder(){const {error}=await sb.auth.signOut();if(error){document.getElementById("authMessage").textContent=error.message;return;}currentUser=null;await updateAuthUI();}
-async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes){await loadAdminProducts();await loadActivityLog();await loadCampaigns();await loadContentItems();await loadNotifications();}}
+async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes){await loadAdminProducts();await loadActivityLog();await loadCampaigns();await loadContentItems();await loadNotifications();await loadFounderDashboard();}}
 async function loadAdminProducts(){const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});if(error){document.getElementById("productMessage").textContent=error.message;return;}document.getElementById("adminProductRows").innerHTML=(data||[]).map(p=>`<tr><td>${esc(p.product_name)}</td><td>${esc(p.category)}</td><td>${p.research_score==null?"—":p.research_score+" / 35"}</td><td>${esc(p.approval_status||"draft")}</td><td>${esc(p.status)}</td><td><button class="linkbtn" onclick="editProduct('${p.id}')">Edit</button> <button class="linkbtn" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No products yet.</td></tr>';}
 function formatActivityDate(value){
   const d=new Date(value);
@@ -926,6 +926,26 @@ btn.setAttribute('aria-expanded',String(open));
 btn.textContent=open?'Close ✕':'Menu ☰';
 }
 
+async function loadFounderDashboard(){
+  const msg=document.getElementById('dashboardMessage');
+  if(!currentUser){msg.textContent='Sign in to load live workspace metrics.';return;}
+  msg.textContent='Refreshing live dashboard…';
+  const views=['ruvano_dashboard_products','ruvano_dashboard_campaigns','ruvano_dashboard_content','ruvano_dashboard_tasks','ruvano_dashboard_performance'];
+  const results=await Promise.all(views.map(name=>sb.from(name).select('*').single()));
+  const failed=results.find(r=>r.error);
+  if(failed){msg.textContent='Dashboard data unavailable: '+failed.error.message+' — check that the V12 SQL views exist and the signed-in founder can read their source tables.';return;}
+  const [p,c,co,t,perf]=results.map(r=>r.data||{});
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=Number(value||0).toLocaleString('en-IN');};
+  set('v12Products',p.total_products);set('v12Campaigns',c.total_campaigns);set('v12Content',co.total_content);set('v12Tasks',t.open_tasks);
+  set('v12Approved',p.approved_products);set('v12Published',p.published_products);set('v12Research',p.under_research);
+  set('v12Verified',c.verified_campaigns);set('v12Pending',c.pending_campaigns);set('v12Active',c.active_campaigns);set('v12Expired',c.expired_campaigns);
+  set('v12Ideas',co.idea_count);set('v12Scripts',co.script_count);set('v12Editing',co.editing_count);set('v12Ready',co.ready_count);set('v12ContentPublished',co.published_count);
+  set('v12OpenTasks',t.open_tasks);set('v12InProgress',t.in_progress_tasks);set('v12Review',t.review_tasks);set('v12Overdue',t.overdue_tasks);
+  set('v12Views',perf.total_product_views);set('v12Clicks',perf.total_outbound_clicks);set('v12Conversions',perf.total_conversions);
+  document.getElementById('v12Earnings').textContent=moneyINR(perf.validated_earnings);
+  msg.textContent='Live metrics refreshed · '+new Date().toLocaleString();
+}
+
 function showView(id){
 document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
 document.getElementById(id).classList.remove('hidden');
@@ -945,6 +965,7 @@ b.classList.add('active');
 document.querySelectorAll('.dashpage').forEach(x=>x.classList.add('hidden'));
 document.getElementById('dash-'+b.dataset.dash).classList.remove('hidden');
 document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^[◫⌕↗▣♙◷]\s*/,'');
+if(b.dataset.dash==="overview"&&currentUser)loadFounderDashboard();
 if(b.dataset.dash==="activity"&&currentUser)loadActivityLog();
 if(b.dataset.dash==="team"&&currentUser)loadTeamTasks();
 if(b.dataset.dash==="campaigns"&&currentUser)loadCampaigns();
