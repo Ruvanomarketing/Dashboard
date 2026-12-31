@@ -504,14 +504,14 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 
 <div id="dash-notifications" class="dashpage hidden">
   <div class="panel">
-    <div class="sectionhead" style="margin-top:0"><div><h3>Notifications centre</h3><p class="muted">One place for task deadlines, content reminders, campaign checks and product approvals.</p></div><button class="secondary" type="button" onclick="loadNotifications()">Refresh alerts</button></div>
-    <div class="stats" style="margin-bottom:16px"><div class="stat"><small>Unread</small><strong id="notifUnread">0</strong><small>Needs attention</small></div><div class="stat"><small>High priority</small><strong id="notifHigh">0</strong><small>High / urgent</small></div><div class="stat"><small>All notifications</small><strong id="notifTotal">0</strong><small>Saved in workspace</small></div><div class="stat"><small>Generated alerts</small><strong id="notifGenerated">0</strong><small>Current workflow checks</small></div></div>
+    <div class="sectionhead" style="margin-top:0"><div><h3>Notifications centre</h3><p class="muted">Automatic updates for task, content, campaign and product changes across the founder workspace.</p></div><button class="secondary" type="button" onclick="loadNotifications()">Refresh alerts</button></div>
+    <div class="stats" style="margin-bottom:16px"><div class="stat"><small>Unread</small><strong id="notifUnread">0</strong><small>Needs attention</small></div><div class="stat"><small>High priority</small><strong id="notifHigh">0</strong><small>High / urgent</small></div><div class="stat"><small>All notifications</small><strong id="notifTotal">0</strong><small>Saved in workspace</small></div><div class="stat"><small>Event alerts</small><strong id="notifGenerated">0</strong><small>Created automatically</small></div></div>
     <div class="toolbar"><select class="input" id="notifFilter" onchange="renderNotifications()"><option value="all">All notifications</option><option value="unread">Unread only</option><option value="read">Read only</option></select><select class="input" id="notifTypeFilter" onchange="renderNotifications()"><option value="all">All types</option><option value="task">Tasks</option><option value="content">Content</option><option value="campaign">Campaigns</option><option value="product">Products</option><option value="activity">Activity</option><option value="general">General</option></select></div>
     <div id="notificationList"><p class="muted">Sign in to load notifications.</p></div>
     <p class="muted" id="notificationMessage" role="status"></p>
   </div>
   <div class="panel"><h3>＋ Create a team reminder</h3><form id="notificationForm"><div class="twocol"><label>Title<br><input class="input" id="notifTitle" maxlength="160" required style="width:100%" placeholder="e.g. Review this week's content"></label><label>Type<br><select class="input" id="notifType" style="width:100%"><option value="general">General</option><option value="task">Task</option><option value="content">Content</option><option value="campaign">Campaign</option><option value="product">Product</option><option value="activity">Activity</option></select></label><label>Priority<br><select class="input" id="notifPriority" style="width:100%"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label></div><label style="display:block;margin-top:12px">Message<br><textarea class="input" id="notifBody" rows="3" required style="width:100%" placeholder="Add the reminder details…"></textarea></label><div class="actions"><button class="primary" id="saveNotifBtn" type="submit">Save reminder</button></div></form></div>
-  <div class="notice">Workflow alerts are generated when this page refreshes or a founder signs in. They are not push notifications and do not run in the background. Review campaign terms and platform reports manually.</div>
+  <div class="notice">Database events automatically create notifications when tasks, content, campaigns or products are created or their key statuses change. These are in-app alerts, not push notifications. Deadline reminders still require a scheduled process; review campaign terms and platform reports manually.</div>
 </div>
 
 <div id="dash-team" class="dashpage hidden">
@@ -987,29 +987,11 @@ async function deleteTeamTask(id){if(!confirm('Delete this task?'))return;const 
 
 let notificationCache=[];
 function notificationDate(d){return d?new Date(d).toLocaleString():'';}
-async function addGeneratedNotification(title,message,type,priority,related={}){
-  const since=new Date();since.setHours(0,0,0,0);
-  const {data,error}=await sb.from('notifications').select('id').eq('title',title).eq('message',message).gte('created_at',since.toISOString()).limit(1);
-  if(error)throw error;if(data&&data.length)return false;
-  const {error:insertError}=await sb.from('notifications').insert({title,message,notification_type:type,priority,...related});if(insertError)throw insertError;return true;
-}
-async function generateWorkflowAlerts(){
-  let made=0;const today=localDateValue();
-  const tasks=await sb.from('team_tasks').select('id,title,assigned_to,status,priority,due_date').not('status','in','("Completed","Cancelled")');if(tasks.error)throw tasks.error;
-  for(const t of tasks.data||[]){if(t.due_date&&t.due_date<today){if(await addGeneratedNotification('Overdue task: '+t.title,`${t.assigned_to} · Due ${t.due_date}. Status: ${t.status}.`,'task','urgent',{related_task_id:t.id}))made++;}else if(t.due_date&&t.due_date===today){if(await addGeneratedNotification('Task due today: '+t.title,`${t.assigned_to} · Due today. Status: ${t.status}.`,'task','high',{related_task_id:t.id}))made++;}}
-  const content=await sb.from('content_items').select('id,title,stage,planned_date').not('stage','in','("Published","Cancelled")');if(content.error)throw content.error;
-  for(const c of content.data||[]){if(c.planned_date&&c.planned_date<=today){if(await addGeneratedNotification('Content reminder: '+c.title,`Planned for ${c.planned_date}; current stage: ${c.stage}. Review the production pipeline.`,'content',c.planned_date<today?'high':'normal',{related_content_id:c.id}))made++;}}
-  const campaigns=await sb.from('affiliate_campaigns').select('id,campaign_name,advertiser_name,eligibility_status,campaign_status,terms_checked_at');if(campaigns.error)throw campaigns.error;
-  for(const c of campaigns.data||[]){if(c.campaign_status==='active'&&c.eligibility_status!=='verified'){if(await addGeneratedNotification('Campaign needs verification: '+c.campaign_name,`${c.advertiser_name||'Advertiser'} · Active campaign is not marked verified. Check current terms and traffic permissions.`,'campaign','urgent',{related_campaign_id:c.id}))made++;}else if(c.eligibility_status==='pending'&&c.campaign_status!=='expired'){if(await addGeneratedNotification('Pending campaign check: '+c.campaign_name,`${c.advertiser_name||'Advertiser'} · Confirm India, Instagram/social and organic traffic permissions from current terms.`,'campaign','high',{related_campaign_id:c.id}))made++;}}
-  const products=await sb.from('products').select('id,product_name,approval_status,status').in('approval_status',['draft','research','verified']);if(products.error)throw products.error;
-  for(const p of products.data||[]){if(p.status!=='archived'&&p.approval_status!=='approved'){if(await addGeneratedNotification('Product review: '+p.product_name,`Approval stage: ${p.approval_status}. Complete research and verification before publishing.`,'product','normal',{related_product_id:p.id}))made++;}}
-  return made;
-}
 async function loadNotifications(){
  const list=document.getElementById('notificationList');if(!currentUser){list.innerHTML='<p class="muted">Sign in to load notifications.</p>';return;}
- list.innerHTML='<p class="muted">Checking workflow and loading notifications…</p>';
- try{const generated=await generateWorkflowAlerts();const {data,error}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(250);if(error)throw error;notificationCache=data||[];document.getElementById('notifGenerated').textContent=generated;renderNotifications();document.getElementById('notificationMessage').textContent=generated?`${generated} new workflow alert(s) created.`:'Notifications are up to date.';}
- catch(err){list.innerHTML=`<p class="muted">Could not load notifications: ${esc(err.message||'Unknown error')}</p>`;document.getElementById('notificationMessage').textContent='Check that the V10 notifications SQL migration ran successfully.';}
+ list.innerHTML='<p class="muted">Loading automatic workflow notifications…</p>';
+ try{const {data,error}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(250);if(error)throw error;notificationCache=data||[];document.getElementById('notifGenerated').textContent=notificationCache.filter(n=>['task','content','campaign','product'].includes(n.notification_type)).length;renderNotifications();document.getElementById('notificationMessage').textContent='Notifications are up to date.';}
+ catch(err){list.innerHTML=`<p class="muted">Could not load notifications: ${esc(err.message||'Unknown error')}</p>`;document.getElementById('notificationMessage').textContent='Check that the V10 notifications table and V11 workflow triggers were created successfully.';}
 }
 function renderNotifications(){
  const readFilter=document.getElementById('notifFilter').value,typeFilter=document.getElementById('notifTypeFilter').value;
