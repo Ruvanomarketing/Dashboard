@@ -150,6 +150,15 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
   .stats{grid-template-columns:1fr 1fr}
   .stat strong{font-size:19px}
 }
+
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-day-head{font-size:12px;color:var(--muted);font-weight:700;text-align:center;padding:8px 2px}
+.calendar-cell{min-height:94px;border:1px solid var(--line);border-radius:10px;padding:7px;min-width:0;background:var(--surface)}
+.calendar-cell.muted-day{opacity:.45}.calendar-cell.today{outline:2px solid var(--accent)}
+.calendar-date{font-size:12px;font-weight:700;margin-bottom:6px}
+.calendar-event{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:4px 5px;margin:3px 0;background:var(--soft);color:var(--text);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.calendar-event:hover{filter:brightness(.96)}
+@media(max-width:620px){.calendar-grid{gap:3px}.calendar-cell{min-height:70px;padding:4px;border-radius:7px}.calendar-event{font-size:10px;padding:3px}.calendar-day-head{font-size:10px}}
 </style>
 </head>
 <body>
@@ -393,6 +402,11 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
   <div class="panel">
     <div class="sectionhead" style="margin-top:0"><div><h3>Content pipeline</h3><p class="muted">Your saved production items, newest first.</p></div><button class="secondary" type="button" onclick="loadContentItems()">Refresh</button></div>
     <div class="tablewrap"><table><thead><tr><th>Content</th><th>Product</th><th>Format</th><th>Stage</th><th>Planned date</th><th>Actions</th></tr></thead><tbody id="contentRows"><tr><td colspan="6">Sign in to load content.</td></tr></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="sectionhead" style="margin-top:0;align-items:center"><div><h3>Publishing calendar</h3><p class="muted">Monthly view of content with a planned date. Select a content item from the list to edit it.</p></div><div class="actions"><button class="secondary" type="button" onclick="shiftContentMonth(-1)">←</button><strong id="contentMonthLabel"></strong><button class="secondary" type="button" onclick="shiftContentMonth(1)">→</button></div></div>
+    <div id="contentCalendar" class="calendar-grid" aria-live="polite"></div>
+    <h4 style="margin-top:20px">Upcoming content</h4><div id="contentUpcoming" class="tablewrap"><p class="muted">Sign in to load upcoming content.</p></div>
   </div>
   <div class="panel"><h3>Publishing checklist</h3><p>☐ Product details and claims verified</p><p>☐ Hook is clear in the first 1–3 seconds</p><p>☐ Visuals accurately represent the product</p><p>☐ Caption and CTA are ready</p><p>☐ Affiliate disclosure is included where applicable</p><p>☐ Campaign terms permit the selected traffic source</p></div>
 </div>
@@ -695,7 +709,29 @@ async function loadContentItems(){
   const {data,error}=await sb.from("content_items").select("*,products(product_name)").order("created_at",{ascending:false});
   if(error){body.innerHTML='<tr><td colspan="6">Could not load content items.</td></tr>';document.getElementById("contentMessage").textContent=error.message;return;}
   contentCache=data||[];
-  body.innerHTML=contentCache.map(c=>`<tr><td><strong>${esc(c.title)}</strong><br><small class="muted">${esc(c.platform)}</small></td><td>${esc(c.products?.product_name||"—")}</td><td>${esc(c.content_type)}</td><td><span class="status ${c.stage==='Published'?'':'pending'}">${esc(c.stage)}</span></td><td>${esc(c.planned_date||"—")}</td><td><button class="linkbtn" type="button" onclick="editContentItem('${c.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteContentItem('${c.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No content items yet. Create your first one above.</td></tr>';
+  body.innerHTML=contentCache.map(c=>`<tr><td><strong>${esc(c.title)}</strong><br><small class="muted">${esc(c.platform)}</small></td><td>${esc(c.products?.product_name||"—")}</td><td>${esc(c.content_type)}</td><td><span class="status ${c.stage==='Published'?'':'pending'}">${esc(c.stage)}</span></td><td>${esc(c.planned_date||"—")}</td><td><button class="linkbtn" type="button" onclick="editContentItem('${c.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteContentItem('${c.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No content items yet. Create your first one above.</td></tr>';  renderContentCalendar();
+}
+let contentCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+function shiftContentMonth(delta){contentCalendarMonth=new Date(contentCalendarMonth.getFullYear(),contentCalendarMonth.getMonth()+delta,1);renderContentCalendar();}
+function renderContentCalendar(){
+  const grid=document.getElementById("contentCalendar"),label=document.getElementById("contentMonthLabel"),upcoming=document.getElementById("contentUpcoming");
+  if(!grid||!label||!upcoming)return;
+  const year=contentCalendarMonth.getFullYear(),month=contentCalendarMonth.getMonth();
+  label.textContent=contentCalendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const first=new Date(year,month,1),offset=first.getDay(),days=new Date(year,month+1,0).getDate();
+  const today=new Date();const todayKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+  let html=names.map(n=>`<div class="calendar-day-head">${n}</div>`).join("");
+  const total=Math.ceil((offset+days)/7)*7;
+  for(let i=0;i<total;i++){
+    const day=i-offset+1,valid=day>0&&day<=days;
+    const date=valid?`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`:"";
+    const entries=valid?contentCache.filter(c=>c.planned_date===date):[];
+    html+=`<div class="calendar-cell ${valid?"":"muted-day"} ${date===todayKey?"today":""}">${valid?`<div class="calendar-date">${day}</div>`:""}${entries.map(c=>`<button class="calendar-event" type="button" title="${esc(c.title)} · ${esc(c.stage)}" onclick="editContentItem('${c.id}')">${esc(c.title)}</button>`).join("")}</div>`;
+  }
+  grid.innerHTML=html;
+  const future=contentCache.filter(c=>c.planned_date&&c.stage!=="Published"&&c.stage!=="Cancelled"&&c.planned_date>=todayKey).sort((a,b)=>a.planned_date.localeCompare(b.planned_date));
+  upcoming.innerHTML=future.length?`<table><thead><tr><th>Date</th><th>Content</th><th>Format</th><th>Stage</th><th>Action</th></tr></thead><tbody>${future.slice(0,12).map(c=>`<tr><td>${esc(c.planned_date)}</td><td>${esc(c.title)}</td><td>${esc(c.content_type)}</td><td>${esc(c.stage)}</td><td><button class="linkbtn" type="button" onclick="editContentItem('${c.id}')">Edit</button></td></tr>`).join("")}</tbody></table>`:`<p class="muted">No upcoming content with planned dates. Add a planned date to a content item to see it here.</p>`;
 }
 function resetContentForm(){
   document.getElementById("contentForm").reset();
