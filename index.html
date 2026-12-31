@@ -366,12 +366,35 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 </div>
 
 <div id="dash-content" class="dashpage hidden">
-  <div class="panel"><h3>Content pipeline</h3><div class="tablewrap"><table><thead><tr><th>Video concept</th><th>Format</th><th>Owner</th><th>Status</th></tr></thead><tbody>
-    <tr><td>Beauty tools worth exploring</td><td>AI-assisted showcase</td><td>Creative</td><td><span class="status pending">Script</span></td></tr>
-    <tr><td>Fitness accessory guide</td><td>Explainer</td><td>Marketing</td><td><span class="status pending">Research</span></td></tr>
-    <tr><td>Useful tech discoveries</td><td>Product showcase</td><td>Creative</td><td><span class="status">Concept</span></td></tr>
-  </tbody></table></div></div>
-  <div class="panel"><h3>Script checklist</h3><p>☐ Hook in first 2–3 seconds</p><p>☐ Product features verified</p><p>☐ Visuals do not misrepresent the product</p><p>☐ Clear CTA and affiliate disclosure</p></div>
+  <div class="panel">
+    <div class="sectionhead" style="margin-top:0"><div><h3 id="contentFormHeading">＋ Create content item</h3><p class="muted">Plan Reels, carousels, posts and stories. Link each item to a researched product.</p></div></div>
+    <form id="contentForm">
+      <div class="twocol">
+        <label>Content title<br><input class="input" id="contentTitle" required maxlength="180" placeholder="e.g. 3 things to check before buying"></label>
+        <label>Linked product<br><select class="input" id="contentProduct"><option value="">No product linked</option></select></label>
+        <label>Platform<br><select class="input" id="contentPlatform"><option>Instagram</option><option>YouTube</option><option>Other</option></select></label>
+        <label>Format<br><select class="input" id="contentType"><option>Reel</option><option>Carousel</option><option>Post</option><option>Story</option><option>Video</option><option>Other</option></select></label>
+        <label>Production stage<br><select class="input" id="contentStage"><option>Idea</option><option>Research</option><option>Script</option><option>Editing</option><option>Ready</option><option>Published</option><option>Cancelled</option></select></label>
+        <label>Planned date<br><input class="input" id="contentPlannedDate" type="date"></label>
+      </div>
+      <label style="display:block;margin-top:12px">Hook<br><textarea class="input" id="contentHook" rows="2" style="width:100%" placeholder="First 1–3 seconds: what makes someone stop scrolling?"></textarea></label>
+      <label style="display:block;margin-top:12px">Script / scene plan<br><textarea class="input" id="contentScript" rows="5" style="width:100%" placeholder="Scene-by-scene voiceover and visual direction"></textarea></label>
+      <div class="twocol" style="margin-top:12px">
+        <label>Caption<br><textarea class="input" id="contentCaption" rows="3" style="width:100%"></textarea></label>
+        <label>Call to action<br><textarea class="input" id="contentCta" rows="3" style="width:100%" placeholder="e.g. Check the product details through our link"></textarea></label>
+      </div>
+      <label style="display:block;margin-top:12px">Hashtags<br><input class="input" id="contentHashtags" style="width:100%" placeholder="#Ruvano #BeautyFinds"></label>
+      <label style="display:block;margin-top:12px">Notes / production instructions<br><textarea class="input" id="contentNotes" rows="2" style="width:100%"></textarea></label>
+      <label style="display:block;margin-top:12px">Published URL (add when published)<br><input class="input" id="contentPublishedUrl" type="url" style="width:100%" placeholder="https://www.instagram.com/reel/..."></label>
+      <div class="actions" style="margin-top:14px"><button class="primary" id="saveContentBtn" type="submit">Save content item</button><button class="secondary" type="button" onclick="resetContentForm()">Clear form</button></div>
+      <p class="muted" id="contentMessage" role="status"></p>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="sectionhead" style="margin-top:0"><div><h3>Content pipeline</h3><p class="muted">Your saved production items, newest first.</p></div><button class="secondary" type="button" onclick="loadContentItems()">Refresh</button></div>
+    <div class="tablewrap"><table><thead><tr><th>Content</th><th>Product</th><th>Format</th><th>Stage</th><th>Planned date</th><th>Actions</th></tr></thead><tbody id="contentRows"><tr><td colspan="6">Sign in to load content.</td></tr></tbody></table></div>
+  </div>
+  <div class="panel"><h3>Publishing checklist</h3><p>☐ Product details and claims verified</p><p>☐ Hook is clear in the first 1–3 seconds</p><p>☐ Visuals accurately represent the product</p><p>☐ Caption and CTA are ready</p><p>☐ Affiliate disclosure is included where applicable</p><p>☐ Campaign terms permit the selected traffic source</p></div>
 </div>
 
 <div id="dash-analytics" class="dashpage hidden">
@@ -471,7 +494,7 @@ async function loadPublicProducts(){const {data,error}=await sb.from("products")
 function renderProducts(){const q=(document.getElementById("search")?.value||"").toLowerCase(),c=document.getElementById("category")?.value||"All";const list=dbProducts.filter(p=>(c==="All"||p.category===c)&&(p.product_name.toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q)));document.getElementById("productGrid").innerHTML=list.map(card).join("")||'<p class="muted">No matching products.</p>';}
 async function signInFounder(){const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value,msg=document.getElementById("authMessage");if(!email||!password){msg.textContent="Enter email and password.";return;}msg.textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){msg.textContent=error.message;return;}currentUser=data.user;document.getElementById("loginPassword").value="";await updateAuthUI();}
 async function signOutFounder(){const {error}=await sb.auth.signOut();if(error){document.getElementById("authMessage").textContent=error.message;return;}currentUser=null;await updateAuthUI();}
-async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes){await loadAdminProducts();await loadActivityLog();await loadCampaigns();}}
+async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes){await loadAdminProducts();await loadActivityLog();await loadCampaigns();await loadContentItems();}}
 async function loadAdminProducts(){const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});if(error){document.getElementById("productMessage").textContent=error.message;return;}document.getElementById("adminProductRows").innerHTML=(data||[]).map(p=>`<tr><td>${esc(p.product_name)}</td><td>${esc(p.category)}</td><td>${p.research_score==null?"—":p.research_score+" / 35"}</td><td>${esc(p.approval_status||"draft")}</td><td>${esc(p.status)}</td><td><button class="linkbtn" onclick="editProduct('${p.id}')">Edit</button> <button class="linkbtn" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No products yet.</td></tr>';}
 function formatActivityDate(value){
   const d=new Date(value);
@@ -655,6 +678,83 @@ async function deleteCampaign(id){
   await loadCampaigns();
 }
 async function uploadImage(file){if(!file)return null;if(file.size>5*1024*1024)throw Error("Image must be 5 MB or smaller.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Use JPG, PNG or WebP.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=`${crypto.randomUUID()}.${ext}`;const {error}=await sb.storage.from("product-images").upload(path,file,{cacheControl:"3600"});if(error)throw error;return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;}
+let contentCache=[];
+async function loadContentProducts(){
+  const sel=document.getElementById("contentProduct");
+  const {data,error}=await sb.from("products").select("id,product_name").order("product_name");
+  if(error){document.getElementById("contentMessage").textContent=error.message;return;}
+  const keep=sel.value;
+  sel.innerHTML='<option value="">No product linked</option>'+(data||[]).map(p=>`<option value="${p.id}">${esc(p.product_name)}</option>`).join("");
+  if(keep)sel.value=keep;
+}
+async function loadContentItems(){
+  if(!currentUser)return;
+  const body=document.getElementById("contentRows");
+  body.innerHTML='<tr><td colspan="6">Loading content…</td></tr>';
+  await loadContentProducts();
+  const {data,error}=await sb.from("content_items").select("*,products(product_name)").order("created_at",{ascending:false});
+  if(error){body.innerHTML='<tr><td colspan="6">Could not load content items.</td></tr>';document.getElementById("contentMessage").textContent=error.message;return;}
+  contentCache=data||[];
+  body.innerHTML=contentCache.map(c=>`<tr><td><strong>${esc(c.title)}</strong><br><small class="muted">${esc(c.platform)}</small></td><td>${esc(c.products?.product_name||"—")}</td><td>${esc(c.content_type)}</td><td><span class="status ${c.stage==='Published'?'':'pending'}">${esc(c.stage)}</span></td><td>${esc(c.planned_date||"—")}</td><td><button class="linkbtn" type="button" onclick="editContentItem('${c.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteContentItem('${c.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No content items yet. Create your first one above.</td></tr>';
+}
+function resetContentForm(){
+  document.getElementById("contentForm").reset();
+  document.getElementById("contentForm").dataset.editId="";
+  document.getElementById("contentFormHeading").textContent="＋ Create content item";
+  document.getElementById("saveContentBtn").textContent="Save content item";
+  document.getElementById("contentMessage").textContent="";
+}
+document.getElementById("contentForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!currentUser){document.getElementById("contentMessage").textContent="Sign in first.";return;}
+  const msg=document.getElementById("contentMessage"),btn=document.getElementById("saveContentBtn");
+  const stage=document.getElementById("contentStage").value;
+  const publishedUrl=document.getElementById("contentPublishedUrl").value.trim();
+  if(stage==="Published"&&!publishedUrl){msg.textContent="Add the published URL before marking this item Published.";return;}
+  btn.disabled=true;msg.textContent="Saving content…";
+  const payload={
+    title:document.getElementById("contentTitle").value.trim(),
+    product_id:document.getElementById("contentProduct").value||null,
+    platform:document.getElementById("contentPlatform").value,
+    content_type:document.getElementById("contentType").value,
+    stage,
+    planned_date:document.getElementById("contentPlannedDate").value||null,
+    hook:document.getElementById("contentHook").value.trim()||null,
+    script:document.getElementById("contentScript").value.trim()||null,
+    caption:document.getElementById("contentCaption").value.trim()||null,
+    call_to_action:document.getElementById("contentCta").value.trim()||null,
+    hashtags:document.getElementById("contentHashtags").value.trim()||null,
+    notes:document.getElementById("contentNotes").value.trim()||null,
+    published_url:publishedUrl||null,
+    published_at:stage==="Published"?new Date().toISOString():null,
+    created_by:currentUser.id
+  };
+  const id=document.getElementById("contentForm").dataset.editId;
+  try{
+    const {error}=id?await sb.from("content_items").update(payload).eq("id",id):await sb.from("content_items").insert(payload);
+    if(error)throw error;
+    msg.textContent=id?"Content item updated.":"Content item saved.";
+    resetContentForm();await loadContentItems();
+  }catch(err){msg.textContent=err.message||"Could not save content item.";}
+  finally{btn.disabled=false;}
+});
+function editContentItem(id){
+  const c=contentCache.find(x=>x.id===id);if(!c)return;
+  const fields={contentTitle:c.title,contentProduct:c.product_id||"",contentPlatform:c.platform,contentType:c.content_type,contentStage:c.stage,contentPlannedDate:c.planned_date||"",contentHook:c.hook||"",contentScript:c.script||"",contentCaption:c.caption||"",contentCta:c.call_to_action||"",contentHashtags:c.hashtags||"",contentNotes:c.notes||"",contentPublishedUrl:c.published_url||""};
+  Object.entries(fields).forEach(([k,v])=>document.getElementById(k).value=v);
+  document.getElementById("contentForm").dataset.editId=id;
+  document.getElementById("contentFormHeading").textContent="Edit content item";
+  document.getElementById("saveContentBtn").textContent="Update content item";
+  document.getElementById("contentMessage").textContent="Editing selected content item.";
+  document.getElementById("contentForm").scrollIntoView({behavior:"smooth"});
+}
+async function deleteContentItem(id){
+  if(!confirm("Delete this content item?"))return;
+  const {error}=await sb.from("content_items").delete().eq("id",id);
+  if(error){document.getElementById("contentMessage").textContent=error.message;return;}
+  document.getElementById("contentMessage").textContent="Content item deleted.";await loadContentItems();
+}
+
 const scoreIds=["demand_score","problem_solving_score","visual_appeal_score","content_potential_score","price_attractiveness_score","trustworthiness_score","competition_opportunity_score"];
 const checkIds=["product_details_verified","seller_verified","price_verified","affiliate_campaign_verified","traffic_permissions_verified","claims_verified"];
 function updateResearchTotal(){const vals=scoreIds.map(id=>Number(document.getElementById(id).value)||0);document.getElementById("researchTotal").textContent=vals.reduce((a,b)=>a+b,0);}
@@ -703,6 +803,7 @@ document.getElementById('dash-'+b.dataset.dash).classList.remove('hidden');
 document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^[◫⌕↗▣♙◷]\s*/,'');
 if(b.dataset.dash==="activity"&&currentUser)loadActivityLog();
 if(b.dataset.dash==="campaigns"&&currentUser)loadCampaigns();
+if(b.dataset.dash==="content"&&currentUser)loadContentItems();
 if(b.dataset.dash==="analytics"&&currentUser){document.getElementById("perfDate").value=localDateValue();loadPerformance();}
 });
 
