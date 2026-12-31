@@ -249,6 +249,7 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
   <button data-dash="content">▣ Content studio</button>
   <button data-dash="analytics">▥ Analytics</button>
   <button data-dash="team">♙ Team</button>
+  <button data-dash="activity">◷ Activity log</button>
 </aside>
 
 <div class="dashmain">
@@ -352,6 +353,22 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
   <div class="panel"><h3>What to track</h3><p>Instagram: reach, plays, average watch time, shares, saves, profile visits.</p><p>Website: product page views, outbound clicks, click-through rate.</p><p>Cuelinks: reported clicks, validated clicks, conversions and approved earnings.</p></div>
 </div>
 
+<div id="dash-activity" class="dashpage hidden">
+  <div class="panel">
+    <div class="sectionhead" style="margin-top:0">
+      <div><h3>Founder activity history</h3><p class="muted">Automatic record of product changes across the shared founder account.</p></div>
+      <button class="secondary" type="button" onclick="loadActivityLog()">Refresh</button>
+    </div>
+    <p class="muted" id="activityMessage" role="status">Sign in to view activity.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>When</th><th>Product</th><th>Action</th><th>Summary</th></tr></thead>
+        <tbody id="activityRows"><tr><td colspan="4">Activity will appear here after product changes.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <div id="dash-team" class="dashpage hidden">
   <div class="panel"><h3>Four-founder workspace</h3><div class="tablewrap"><table><thead><tr><th>Role</th><th>Ownership</th><th>Weekly deliverable</th></tr></thead><tbody>
     <tr><td>Product research</td><td>Product discovery & verification</td><td>10 researched products</td></tr>
@@ -396,8 +413,24 @@ async function loadPublicProducts(){const {data,error}=await sb.from("products")
 function renderProducts(){const q=(document.getElementById("search")?.value||"").toLowerCase(),c=document.getElementById("category")?.value||"All";const list=dbProducts.filter(p=>(c==="All"||p.category===c)&&(p.product_name.toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q)));document.getElementById("productGrid").innerHTML=list.map(card).join("")||'<p class="muted">No matching products.</p>';}
 async function signInFounder(){const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value,msg=document.getElementById("authMessage");if(!email||!password){msg.textContent="Enter email and password.";return;}msg.textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){msg.textContent=error.message;return;}currentUser=data.user;document.getElementById("loginPassword").value="";await updateAuthUI();}
 async function signOutFounder(){const {error}=await sb.auth.signOut();if(error){document.getElementById("authMessage").textContent=error.message;return;}currentUser=null;await updateAuthUI();}
-async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes)await loadAdminProducts();}
+async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes){await loadAdminProducts();await loadActivityLog();}}
 async function loadAdminProducts(){const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});if(error){document.getElementById("productMessage").textContent=error.message;return;}document.getElementById("adminProductRows").innerHTML=(data||[]).map(p=>`<tr><td>${esc(p.product_name)}</td><td>${esc(p.category)}</td><td>${p.research_score==null?"—":p.research_score+" / 35"}</td><td>${esc(p.approval_status||"draft")}</td><td>${esc(p.status)}</td><td><button class="linkbtn" onclick="editProduct('${p.id}')">Edit</button> <button class="linkbtn" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No products yet.</td></tr>';}
+function formatActivityDate(value){
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"—":d.toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function activityLabel(action){
+  return ({created:"Product created",updated:"Product updated",score_updated:"Research score updated",approval_changed:"Approval changed",status_changed:"Catalogue status changed",deleted:"Product deleted"})[action]||String(action||"Activity").replaceAll("_"," ");
+}
+async function loadActivityLog(){
+  const rows=document.getElementById("activityRows"),msg=document.getElementById("activityMessage");
+  if(!currentUser){msg.textContent="Sign in to view activity.";return;}
+  msg.textContent="Loading activity…";
+  const {data,error}=await sb.from("activity_logs").select("id,product_name,action,summary,created_at").order("created_at",{ascending:false}).limit(100);
+  if(error){msg.textContent="Could not load activity: "+error.message;rows.innerHTML='<tr><td colspan="4">Activity log unavailable.</td></tr>';return;}
+  msg.textContent=(data||[]).length+" recent event(s). Showing up to 100.";
+  rows.innerHTML=(data||[]).map(item=>`<tr><td>${esc(formatActivityDate(item.created_at))}</td><td>${esc(item.product_name||"Unknown product")}</td><td>${esc(activityLabel(item.action))}</td><td>${esc(item.summary||"—")}</td></tr>`).join("")||'<tr><td colspan="4">No activity recorded yet. Add or update a product to create the first entry.</td></tr>';
+}
 async function uploadImage(file){if(!file)return null;if(file.size>5*1024*1024)throw Error("Image must be 5 MB or smaller.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Use JPG, PNG or WebP.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=`${crypto.randomUUID()}.${ext}`;const {error}=await sb.storage.from("product-images").upload(path,file,{cacheControl:"3600"});if(error)throw error;return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;}
 const scoreIds=["demand_score","problem_solving_score","visual_appeal_score","content_potential_score","price_attractiveness_score","trustworthiness_score","competition_opportunity_score"];
 const checkIds=["product_details_verified","seller_verified","price_verified","affiliate_campaign_verified","traffic_permissions_verified","claims_verified"];
@@ -444,7 +477,8 @@ document.querySelectorAll('[data-dash]').forEach(x=>x.classList.remove('active')
 b.classList.add('active');
 document.querySelectorAll('.dashpage').forEach(x=>x.classList.add('hidden'));
 document.getElementById('dash-'+b.dataset.dash).classList.remove('hidden');
-document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^[◫⌕↗▣▥♙]\s*/,'');
+document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^[◫⌕↗▣♙◷]\s*/,'');
+if(b.dataset.dash==="activity"&&currentUser)loadActivityLog();
 });
 
 function filterTable(input,id){
