@@ -259,6 +259,7 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
   <button data-dash="analytics">▥ Performance</button>
   <button data-dash="team">♙ Team</button>
   <button data-dash="activity">◷ Activity log</button>
+  <button data-dash="notifications">🔔 Notifications <span id="notificationBadge" class="pill" style="margin-left:5px">0</span></button>
 </aside>
 
 <div class="dashmain">
@@ -501,6 +502,18 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
   </div>
 </div>
 
+<div id="dash-notifications" class="dashpage hidden">
+  <div class="panel">
+    <div class="sectionhead" style="margin-top:0"><div><h3>Notifications centre</h3><p class="muted">One place for task deadlines, content reminders, campaign checks and product approvals.</p></div><button class="secondary" type="button" onclick="loadNotifications()">Refresh alerts</button></div>
+    <div class="stats" style="margin-bottom:16px"><div class="stat"><small>Unread</small><strong id="notifUnread">0</strong><small>Needs attention</small></div><div class="stat"><small>High priority</small><strong id="notifHigh">0</strong><small>High / urgent</small></div><div class="stat"><small>All notifications</small><strong id="notifTotal">0</strong><small>Saved in workspace</small></div><div class="stat"><small>Generated alerts</small><strong id="notifGenerated">0</strong><small>Current workflow checks</small></div></div>
+    <div class="toolbar"><select class="input" id="notifFilter" onchange="renderNotifications()"><option value="all">All notifications</option><option value="unread">Unread only</option><option value="read">Read only</option></select><select class="input" id="notifTypeFilter" onchange="renderNotifications()"><option value="all">All types</option><option value="task">Tasks</option><option value="content">Content</option><option value="campaign">Campaigns</option><option value="product">Products</option><option value="activity">Activity</option><option value="general">General</option></select></div>
+    <div id="notificationList"><p class="muted">Sign in to load notifications.</p></div>
+    <p class="muted" id="notificationMessage" role="status"></p>
+  </div>
+  <div class="panel"><h3>＋ Create a team reminder</h3><form id="notificationForm"><div class="twocol"><label>Title<br><input class="input" id="notifTitle" maxlength="160" required style="width:100%" placeholder="e.g. Review this week's content"></label><label>Type<br><select class="input" id="notifType" style="width:100%"><option value="general">General</option><option value="task">Task</option><option value="content">Content</option><option value="campaign">Campaign</option><option value="product">Product</option><option value="activity">Activity</option></select></label><label>Priority<br><select class="input" id="notifPriority" style="width:100%"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label></div><label style="display:block;margin-top:12px">Message<br><textarea class="input" id="notifBody" rows="3" required style="width:100%" placeholder="Add the reminder details…"></textarea></label><div class="actions"><button class="primary" id="saveNotifBtn" type="submit">Save reminder</button></div></form></div>
+  <div class="notice">Workflow alerts are generated when this page refreshes or a founder signs in. They are not push notifications and do not run in the background. Review campaign terms and platform reports manually.</div>
+</div>
+
 <div id="dash-team" class="dashpage hidden">
   <div class="panel">
     <div class="sectionhead" style="margin-top:0"><div><h3>Team task manager</h3><p class="muted">Assign work, set deadlines and track progress across the four-founder team.</p></div><button class="secondary" type="button" onclick="loadTeamTasks()">Refresh</button></div>
@@ -572,7 +585,7 @@ async function loadPublicProducts(){const {data,error}=await sb.from("products")
 function renderProducts(){const q=(document.getElementById("search")?.value||"").toLowerCase(),c=document.getElementById("category")?.value||"All";const list=dbProducts.filter(p=>(c==="All"||p.category===c)&&(p.product_name.toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q)));document.getElementById("productGrid").innerHTML=list.map(card).join("")||'<p class="muted">No matching products.</p>';}
 async function signInFounder(){const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value,msg=document.getElementById("authMessage");if(!email||!password){msg.textContent="Enter email and password.";return;}msg.textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){msg.textContent=error.message;return;}currentUser=data.user;document.getElementById("loginPassword").value="";await updateAuthUI();}
 async function signOutFounder(){const {error}=await sb.auth.signOut();if(error){document.getElementById("authMessage").textContent=error.message;return;}currentUser=null;await updateAuthUI();}
-async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes){await loadAdminProducts();await loadActivityLog();await loadCampaigns();await loadContentItems();}}
+async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes){await loadAdminProducts();await loadActivityLog();await loadCampaigns();await loadContentItems();await loadNotifications();}}
 async function loadAdminProducts(){const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});if(error){document.getElementById("productMessage").textContent=error.message;return;}document.getElementById("adminProductRows").innerHTML=(data||[]).map(p=>`<tr><td>${esc(p.product_name)}</td><td>${esc(p.category)}</td><td>${p.research_score==null?"—":p.research_score+" / 35"}</td><td>${esc(p.approval_status||"draft")}</td><td>${esc(p.status)}</td><td><button class="linkbtn" onclick="editProduct('${p.id}')">Edit</button> <button class="linkbtn" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No products yet.</td></tr>';}
 function formatActivityDate(value){
   const d=new Date(value);
@@ -971,6 +984,43 @@ document.getElementById('teamTaskForm').addEventListener('submit',async e=>{
 });
 function editTeamTask(id){const x=teamTaskCache.find(v=>v.id===id);if(!x)return;document.getElementById('editingTaskId').value=id;const pairs={taskTitle:x.title,taskDescription:x.description||'',taskAssignee:x.assigned_to,taskPriority:x.priority,taskStatus:x.status,taskDueDate:x.due_date||'',taskProduct:x.product_id||'',taskContent:x.content_id||'',taskCampaign:x.campaign_id||''};Object.entries(pairs).forEach(([k,v])=>document.getElementById(k).value=v);document.getElementById('taskFormHeading').textContent='Edit team task';document.getElementById('saveTaskBtn').textContent='Update task';document.getElementById('taskMessage').textContent='Editing selected task.';document.getElementById('teamTaskForm').scrollIntoView({behavior:'smooth'});}
 async function deleteTeamTask(id){if(!confirm('Delete this task?'))return;const {error}=await sb.from('team_tasks').delete().eq('id',id);if(error){document.getElementById('taskMessage').textContent=error.message;return;}await loadTeamTasks();}
+
+let notificationCache=[];
+function notificationDate(d){return d?new Date(d).toLocaleString():'';}
+async function addGeneratedNotification(title,message,type,priority,related={}){
+  const since=new Date();since.setHours(0,0,0,0);
+  const {data,error}=await sb.from('notifications').select('id').eq('title',title).eq('message',message).gte('created_at',since.toISOString()).limit(1);
+  if(error)throw error;if(data&&data.length)return false;
+  const {error:insertError}=await sb.from('notifications').insert({title,message,notification_type:type,priority,...related});if(insertError)throw insertError;return true;
+}
+async function generateWorkflowAlerts(){
+  let made=0;const today=localDateValue();
+  const tasks=await sb.from('team_tasks').select('id,title,assigned_to,status,priority,due_date').not('status','in','("Completed","Cancelled")');if(tasks.error)throw tasks.error;
+  for(const t of tasks.data||[]){if(t.due_date&&t.due_date<today){if(await addGeneratedNotification('Overdue task: '+t.title,`${t.assigned_to} · Due ${t.due_date}. Status: ${t.status}.`,'task','urgent',{related_task_id:t.id}))made++;}else if(t.due_date&&t.due_date===today){if(await addGeneratedNotification('Task due today: '+t.title,`${t.assigned_to} · Due today. Status: ${t.status}.`,'task','high',{related_task_id:t.id}))made++;}}
+  const content=await sb.from('content_items').select('id,title,stage,planned_date').not('stage','in','("Published","Cancelled")');if(content.error)throw content.error;
+  for(const c of content.data||[]){if(c.planned_date&&c.planned_date<=today){if(await addGeneratedNotification('Content reminder: '+c.title,`Planned for ${c.planned_date}; current stage: ${c.stage}. Review the production pipeline.`,'content',c.planned_date<today?'high':'normal',{related_content_id:c.id}))made++;}}
+  const campaigns=await sb.from('affiliate_campaigns').select('id,campaign_name,advertiser_name,eligibility_status,campaign_status,terms_checked_at');if(campaigns.error)throw campaigns.error;
+  for(const c of campaigns.data||[]){if(c.campaign_status==='active'&&c.eligibility_status!=='verified'){if(await addGeneratedNotification('Campaign needs verification: '+c.campaign_name,`${c.advertiser_name||'Advertiser'} · Active campaign is not marked verified. Check current terms and traffic permissions.`,'campaign','urgent',{related_campaign_id:c.id}))made++;}else if(c.eligibility_status==='pending'&&c.campaign_status!=='expired'){if(await addGeneratedNotification('Pending campaign check: '+c.campaign_name,`${c.advertiser_name||'Advertiser'} · Confirm India, Instagram/social and organic traffic permissions from current terms.`,'campaign','high',{related_campaign_id:c.id}))made++;}}
+  const products=await sb.from('products').select('id,product_name,approval_status,status').in('approval_status',['draft','research','verified']);if(products.error)throw products.error;
+  for(const p of products.data||[]){if(p.status!=='archived'&&p.approval_status!=='approved'){if(await addGeneratedNotification('Product review: '+p.product_name,`Approval stage: ${p.approval_status}. Complete research and verification before publishing.`,'product','normal',{related_product_id:p.id}))made++;}}
+  return made;
+}
+async function loadNotifications(){
+ const list=document.getElementById('notificationList');if(!currentUser){list.innerHTML='<p class="muted">Sign in to load notifications.</p>';return;}
+ list.innerHTML='<p class="muted">Checking workflow and loading notifications…</p>';
+ try{const generated=await generateWorkflowAlerts();const {data,error}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(250);if(error)throw error;notificationCache=data||[];document.getElementById('notifGenerated').textContent=generated;renderNotifications();document.getElementById('notificationMessage').textContent=generated?`${generated} new workflow alert(s) created.`:'Notifications are up to date.';}
+ catch(err){list.innerHTML=`<p class="muted">Could not load notifications: ${esc(err.message||'Unknown error')}</p>`;document.getElementById('notificationMessage').textContent='Check that the V10 notifications SQL migration ran successfully.';}
+}
+function renderNotifications(){
+ const readFilter=document.getElementById('notifFilter').value,typeFilter=document.getElementById('notifTypeFilter').value;
+ const list=notificationCache.filter(n=>(readFilter==='all'||(readFilter==='read'?n.is_read:!n.is_read))&&(typeFilter==='all'||n.notification_type===typeFilter));
+ const unread=notificationCache.filter(n=>!n.is_read).length,high=notificationCache.filter(n=>!n.is_read&&['high','urgent'].includes(n.priority)).length;
+ document.getElementById('notifUnread').textContent=unread;document.getElementById('notifHigh').textContent=high;document.getElementById('notifTotal').textContent=notificationCache.length;document.getElementById('notificationBadge').textContent=unread;
+ document.getElementById('notificationList').innerHTML=list.map(n=>`<div class="card" style="margin:10px 0;padding:14px;border-left:4px solid ${n.priority==='urgent'?'#d45b55':n.priority==='high'?'#d99a32':'#13b8aa'}"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>${esc(n.title)}</strong><span class="pill">${esc(n.priority)} · ${esc(n.notification_type)}</span></div><p>${esc(n.message)}</p><small class="muted">${notificationDate(n.created_at)} · ${n.is_read?'Read':'Unread'}</small><div class="actions"><button class="secondary" type="button" onclick="toggleNotificationRead('${n.id}',${!n.is_read})">Mark ${n.is_read?'unread':'read'}</button><button class="linkbtn" type="button" onclick="deleteNotification('${n.id}')">Delete</button></div></div>`).join('')||'<p class="muted">No notifications match this filter.</p>';
+}
+async function toggleNotificationRead(id,read){const {error}=await sb.from('notifications').update({is_read:read}).eq('id',id);if(error){document.getElementById('notificationMessage').textContent=error.message;return;}await loadNotifications();}
+async function deleteNotification(id){if(!confirm('Delete this notification?'))return;const {error}=await sb.from('notifications').delete().eq('id',id);if(error){document.getElementById('notificationMessage').textContent=error.message;return;}await loadNotifications();}
+document.getElementById('notificationForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser)return;const btn=document.getElementById('saveNotifBtn');btn.disabled=true;try{const {error}=await sb.from('notifications').insert({title:document.getElementById('notifTitle').value.trim(),message:document.getElementById('notifBody').value.trim(),notification_type:document.getElementById('notifType').value,priority:document.getElementById('notifPriority').value});if(error)throw error;e.target.reset();document.getElementById('notificationMessage').textContent='Reminder saved.';await loadNotifications();}catch(err){document.getElementById('notificationMessage').textContent=err.message;}finally{btn.disabled=false;}});
 
 function filterTable(input,id){
 const q=input.value.toLowerCase();
