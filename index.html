@@ -377,13 +377,14 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 
 <div id="dash-content" class="dashpage hidden">
   <div class="panel">
-    <div class="sectionhead" style="margin-top:0"><div><h3 id="contentFormHeading">＋ Create content item</h3><p class="muted">Plan Reels, carousels, posts and stories. Link each item to a researched product.</p></div></div>
+    <div class="sectionhead" style="margin-top:0"><div><h3 id="contentFormHeading">＋ Create content item</h3><p class="muted">Plan Reels, carousels, posts and stories. Link each item to a researched product and assign a production owner.</p></div></div>
     <form id="contentForm">
       <div class="twocol">
         <label>Content title<br><input class="input" id="contentTitle" required maxlength="180" placeholder="e.g. 3 things to check before buying"></label>
         <label>Linked product<br><select class="input" id="contentProduct"><option value="">No product linked</option></select></label>
         <label>Platform<br><select class="input" id="contentPlatform"><option>Instagram</option><option>YouTube</option><option>Other</option></select></label>
         <label>Format<br><select class="input" id="contentType"><option>Reel</option><option>Carousel</option><option>Post</option><option>Story</option><option>Video</option><option>Other</option></select></label>
+        <label>Assigned founder<br><select class="input" id="contentFounder"><option value="">Select founder</option></select></label>
         <label>Production stage<br><select class="input" id="contentStage"><option>Idea</option><option>Research</option><option>Script</option><option>Editing</option><option>Ready</option><option>Published</option><option>Cancelled</option></select></label>
         <label>Planned date<br><input class="input" id="contentPlannedDate" type="date"></label>
       </div>
@@ -402,7 +403,7 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
   </div>
   <div class="panel">
     <div class="sectionhead" style="margin-top:0"><div><h3>Content pipeline</h3><p class="muted">Your saved production items, newest first.</p></div><button class="secondary" type="button" onclick="loadContentItems()">Refresh</button></div>
-    <div class="tablewrap"><table><thead><tr><th>Content</th><th>Product</th><th>Format</th><th>Stage</th><th>Planned date</th><th>Actions</th></tr></thead><tbody id="contentRows"><tr><td colspan="6">Sign in to load content.</td></tr></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Content</th><th>Product</th><th>Owner</th><th>Format</th><th>Stage</th><th>Planned date</th><th>Actions</th></tr></thead><tbody id="contentRows"><tr><td colspan="7">Sign in to load content.</td></tr></tbody></table></div>
   </div>
   <div class="panel">
     <div class="sectionhead" style="margin-top:0;align-items:center"><div><h3>Publishing calendar</h3><p class="muted">Monthly view of content with a planned date. Select a content item from the list to edit it.</p></div><div class="actions"><button class="secondary" type="button" onclick="shiftContentMonth(-1)">←</button><strong id="contentMonthLabel"></strong><button class="secondary" type="button" onclick="shiftContentMonth(1)">→</button></div></div>
@@ -798,10 +799,11 @@ async function loadContentItems(){
   const body=document.getElementById("contentRows");
   body.innerHTML='<tr><td colspan="6">Loading content…</td></tr>';
   await loadContentProducts();
-  const {data,error}=await sb.from("content_items").select("*,products(product_name)").order("created_at",{ascending:false});
+  await loadFounderMembers();
+  const {data,error}=await sb.from("content_items").select("*,products(product_name),founder_members(member_name)").order("created_at",{ascending:false});
   if(error){body.innerHTML='<tr><td colspan="6">Could not load content items.</td></tr>';document.getElementById("contentMessage").textContent=error.message;return;}
   contentCache=data||[];
-  body.innerHTML=contentCache.map(c=>`<tr><td><strong>${esc(c.title)}</strong><br><small class="muted">${esc(c.platform)}</small></td><td>${esc(c.products?.product_name||"—")}</td><td>${esc(c.content_type)}</td><td><span class="status ${c.stage==='Published'?'':'pending'}">${esc(c.stage)}</span></td><td>${esc(c.planned_date||"—")}</td><td><button class="linkbtn" type="button" onclick="editContentItem('${c.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteContentItem('${c.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No content items yet. Create your first one above.</td></tr>';  renderContentCalendar();
+  body.innerHTML=contentCache.map(c=>`<tr><td><strong>${esc(c.title)}</strong><br><small class="muted">${esc(c.platform)}</small></td><td>${esc(c.products?.product_name||"—")}</td><td>${esc(c.founder_members?.member_name||founderMemberCache.find(f=>f.id===c.founder_member_id)?.member_name||"Unassigned")}</td><td>${esc(c.content_type)}</td><td><span class="status ${c.stage==='Published'?'':'pending'}">${esc(c.stage)}</span></td><td>${esc(c.planned_date||"—")}</td><td><button class="linkbtn" type="button" onclick="editContentItem('${c.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteContentItem('${c.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="7">No content items yet. Create your first one above.</td></tr>';  renderContentCalendar();
 }
 let contentCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 function shiftContentMonth(delta){contentCalendarMonth=new Date(contentCalendarMonth.getFullYear(),contentCalendarMonth.getMonth()+delta,1);renderContentCalendar();}
@@ -843,6 +845,7 @@ document.getElementById("contentForm").addEventListener("submit",async e=>{
   const payload={
     title:document.getElementById("contentTitle").value.trim(),
     product_id:document.getElementById("contentProduct").value||null,
+    founder_member_id:document.getElementById("contentFounder").value||null,
     platform:document.getElementById("contentPlatform").value,
     content_type:document.getElementById("contentType").value,
     stage,
@@ -868,7 +871,7 @@ document.getElementById("contentForm").addEventListener("submit",async e=>{
 });
 function editContentItem(id){
   const c=contentCache.find(x=>x.id===id);if(!c)return;
-  const fields={contentTitle:c.title,contentProduct:c.product_id||"",contentPlatform:c.platform,contentType:c.content_type,contentStage:c.stage,contentPlannedDate:c.planned_date||"",contentHook:c.hook||"",contentScript:c.script||"",contentCaption:c.caption||"",contentCta:c.call_to_action||"",contentHashtags:c.hashtags||"",contentNotes:c.notes||"",contentPublishedUrl:c.published_url||""};
+  const fields={contentTitle:c.title,contentProduct:c.product_id||"",contentFounder:c.founder_member_id||"",contentPlatform:c.platform,contentType:c.content_type,contentStage:c.stage,contentPlannedDate:c.planned_date||"",contentHook:c.hook||"",contentScript:c.script||"",contentCaption:c.caption||"",contentCta:c.call_to_action||"",contentHashtags:c.hashtags||"",contentNotes:c.notes||"",contentPublishedUrl:c.published_url||""};
   Object.entries(fields).forEach(([k,v])=>document.getElementById(k).value=v);
   document.getElementById("contentForm").dataset.editId=id;
   document.getElementById("contentFormHeading").textContent="Edit content item";
@@ -1030,6 +1033,12 @@ function populateFounderSelects(){
   const filterPrior=filter.value;
   filter.innerHTML='<option value="">All founders</option>'+founderMemberCache.map(f=>`<option value="${esc(f.id)}">${esc(f.member_name)}</option>`).join('');
   if(founderMemberCache.some(f=>f.id===filterPrior))filter.value=filterPrior;
+  const contentFounder=document.getElementById('contentFounder');
+  if(contentFounder){
+    const contentPrior=contentFounder.value;
+    contentFounder.innerHTML='<option value="">Select founder</option>'+active.map(f=>`<option value="${esc(f.id)}">${esc(f.member_name)} — ${esc(f.role_title)}</option>`).join('');
+    if(active.some(f=>f.id===contentPrior))contentFounder.value=contentPrior;
+  }
 }
 document.getElementById('founderForm').addEventListener('submit',async e=>{
   e.preventDefault();
