@@ -397,13 +397,22 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
       <label style="display:block;margin-top:12px">Hashtags<br><input class="input" id="contentHashtags" style="width:100%" placeholder="#Ruvano #BeautyFinds"></label>
       <label style="display:block;margin-top:12px">Notes / production instructions<br><textarea class="input" id="contentNotes" rows="2" style="width:100%"></textarea></label>
       <label style="display:block;margin-top:12px">Published URL (add when published)<br><input class="input" id="contentPublishedUrl" type="url" style="width:100%" placeholder="https://www.instagram.com/reel/..."></label>
+      <div class="panel" style="margin-top:14px;padding:14px">
+        <h4 style="margin:0 0 10px">Review &amp; approval</h4>
+        <div class="twocol">
+          <label>Review status<br><select class="input" id="contentReviewStatus"><option>Pending</option><option>Needs Changes</option><option>Approved</option></select></label>
+          <label>Reviewed by<br><select class="input" id="contentReviewedBy"><option value="">Select reviewing founder</option></select></label>
+        </div>
+        <label style="display:block;margin-top:12px">Review feedback / requested changes<br><textarea class="input" id="contentReviewNotes" rows="3" style="width:100%" placeholder="Add feedback, corrections or approval notes"></textarea></label>
+        <small class="muted">Approve only after checking content, product claims, affiliate disclosure and campaign traffic permissions.</small>
+      </div>
       <div class="actions" style="margin-top:14px"><button class="primary" id="saveContentBtn" type="submit">Save content item</button><button class="secondary" type="button" onclick="resetContentForm()">Clear form</button></div>
       <p class="muted" id="contentMessage" role="status"></p>
     </form>
   </div>
   <div class="panel">
-    <div class="sectionhead" style="margin-top:0"><div><h3>Content pipeline</h3><p class="muted">Your saved production items, newest first.</p></div><button class="secondary" type="button" onclick="loadContentItems()">Refresh</button></div>
-    <div class="tablewrap"><table><thead><tr><th>Content</th><th>Product</th><th>Owner</th><th>Format</th><th>Stage</th><th>Planned date</th><th>Actions</th></tr></thead><tbody id="contentRows"><tr><td colspan="7">Sign in to load content.</td></tr></tbody></table></div>
+    <div class="sectionhead" style="margin-top:0"><div><h3>Content pipeline</h3><p class="muted">Track production stage, assigned founder and review approval for each item.</p></div><button class="secondary" type="button" onclick="loadContentItems()">Refresh</button></div>
+    <div class="tablewrap"><table><thead><tr><th>Content</th><th>Product</th><th>Owner</th><th>Format</th><th>Stage</th><th>Review</th><th>Planned date</th><th>Actions</th></tr></thead><tbody id="contentRows"><tr><td colspan="7">Sign in to load content.</td></tr></tbody></table></div>
   </div>
   <div class="panel">
     <div class="sectionhead" style="margin-top:0;align-items:center"><div><h3>Publishing calendar</h3><p class="muted">Monthly view of content with a planned date. Select a content item from the list to edit it.</p></div><div class="actions"><button class="secondary" type="button" onclick="shiftContentMonth(-1)">←</button><strong id="contentMonthLabel"></strong><button class="secondary" type="button" onclick="shiftContentMonth(1)">→</button></div></div>
@@ -797,13 +806,13 @@ async function loadContentProducts(){
 async function loadContentItems(){
   if(!currentUser)return;
   const body=document.getElementById("contentRows");
-  body.innerHTML='<tr><td colspan="6">Loading content…</td></tr>';
+  body.innerHTML='<tr><td colspan="8">Loading content…</td></tr>';
   await loadContentProducts();
   await loadFounderMembers();
   const {data,error}=await sb.from("content_items").select("*,products(product_name),founder_members(member_name)").order("created_at",{ascending:false});
-  if(error){body.innerHTML='<tr><td colspan="6">Could not load content items.</td></tr>';document.getElementById("contentMessage").textContent=error.message;return;}
+  if(error){body.innerHTML='<tr><td colspan="8">Could not load content items.</td></tr>';document.getElementById("contentMessage").textContent=error.message;return;}
   contentCache=data||[];
-  body.innerHTML=contentCache.map(c=>`<tr><td><strong>${esc(c.title)}</strong><br><small class="muted">${esc(c.platform)}</small></td><td>${esc(c.products?.product_name||"—")}</td><td>${esc(c.founder_members?.member_name||founderMemberCache.find(f=>f.id===c.founder_member_id)?.member_name||"Unassigned")}</td><td>${esc(c.content_type)}</td><td><span class="status ${c.stage==='Published'?'':'pending'}">${esc(c.stage)}</span></td><td>${esc(c.planned_date||"—")}</td><td><button class="linkbtn" type="button" onclick="editContentItem('${c.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteContentItem('${c.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="7">No content items yet. Create your first one above.</td></tr>';  renderContentCalendar();
+  body.innerHTML=contentCache.map(c=>`<tr><td><strong>${esc(c.title)}</strong><br><small class="muted">${esc(c.platform)}</small></td><td>${esc(c.products?.product_name||"—")}</td><td>${esc(c.founder_members?.member_name||founderMemberCache.find(f=>f.id===c.founder_member_id)?.member_name||"Unassigned")}</td><td>${esc(c.content_type)}</td><td><span class="status ${c.stage==='Published'?'':'pending'}">${esc(c.stage)}</span></td><td><span class="status">${esc(c.review_status||"Pending")}</span>${c.review_notes?`<br><small class="muted">${esc(c.review_notes)}</small>`:""}</td><td>${esc(c.planned_date||"—")}</td><td><button class="linkbtn" type="button" onclick="editContentItem('${c.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteContentItem('${c.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="8">No content items yet. Create your first one above.</td></tr>';  renderContentCalendar();
 }
 let contentCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 function shiftContentMonth(delta){contentCalendarMonth=new Date(contentCalendarMonth.getFullYear(),contentCalendarMonth.getMonth()+delta,1);renderContentCalendar();}
@@ -841,6 +850,8 @@ document.getElementById("contentForm").addEventListener("submit",async e=>{
   const stage=document.getElementById("contentStage").value;
   const publishedUrl=document.getElementById("contentPublishedUrl").value.trim();
   if(stage==="Published"&&!publishedUrl){msg.textContent="Add the published URL before marking this item Published.";return;}
+  const reviewStatus=document.getElementById("contentReviewStatus").value;
+  if(reviewStatus!=="Pending"&&!document.getElementById("contentReviewedBy").value){msg.textContent="Select the founder who reviewed this content.";return;}
   btn.disabled=true;msg.textContent="Saving content…";
   const payload={
     title:document.getElementById("contentTitle").value.trim(),
@@ -858,6 +869,10 @@ document.getElementById("contentForm").addEventListener("submit",async e=>{
     notes:document.getElementById("contentNotes").value.trim()||null,
     published_url:publishedUrl||null,
     published_at:stage==="Published"?new Date().toISOString():null,
+    review_status:reviewStatus,
+    review_notes:document.getElementById("contentReviewNotes").value.trim()||null,
+    reviewed_by:reviewStatus==="Pending"?null:(document.getElementById("contentReviewedBy").value||null),
+    reviewed_at:reviewStatus==="Pending"?null:new Date().toISOString(),
     created_by:currentUser.id
   };
   const id=document.getElementById("contentForm").dataset.editId;
@@ -871,7 +886,7 @@ document.getElementById("contentForm").addEventListener("submit",async e=>{
 });
 function editContentItem(id){
   const c=contentCache.find(x=>x.id===id);if(!c)return;
-  const fields={contentTitle:c.title,contentProduct:c.product_id||"",contentFounder:c.founder_member_id||"",contentPlatform:c.platform,contentType:c.content_type,contentStage:c.stage,contentPlannedDate:c.planned_date||"",contentHook:c.hook||"",contentScript:c.script||"",contentCaption:c.caption||"",contentCta:c.call_to_action||"",contentHashtags:c.hashtags||"",contentNotes:c.notes||"",contentPublishedUrl:c.published_url||""};
+  const fields={contentTitle:c.title,contentProduct:c.product_id||"",contentFounder:c.founder_member_id||"",contentPlatform:c.platform,contentType:c.content_type,contentStage:c.stage,contentPlannedDate:c.planned_date||"",contentHook:c.hook||"",contentScript:c.script||"",contentCaption:c.caption||"",contentCta:c.call_to_action||"",contentHashtags:c.hashtags||"",contentNotes:c.notes||"",contentPublishedUrl:c.published_url||"",contentReviewStatus:c.review_status||"Pending",contentReviewedBy:c.reviewed_by||"",contentReviewNotes:c.review_notes||""};
   Object.entries(fields).forEach(([k,v])=>document.getElementById(k).value=v);
   document.getElementById("contentForm").dataset.editId=id;
   document.getElementById("contentFormHeading").textContent="Edit content item";
@@ -1038,6 +1053,12 @@ function populateFounderSelects(){
     const contentPrior=contentFounder.value;
     contentFounder.innerHTML='<option value="">Select founder</option>'+active.map(f=>`<option value="${esc(f.id)}">${esc(f.member_name)} — ${esc(f.role_title)}</option>`).join('');
     if(active.some(f=>f.id===contentPrior))contentFounder.value=contentPrior;
+  }
+  const reviewer=document.getElementById("contentReviewedBy");
+  if(reviewer){
+    const reviewerPrior=reviewer.value;
+    reviewer.innerHTML='<option value="">Select reviewing founder</option>'+active.map(f=>`<option value="${esc(f.id)}">${esc(f.member_name)}</option>`).join('');
+    if(active.some(f=>f.id===reviewerPrior))reviewer.value=reviewerPrior;
   }
 }
 document.getElementById('founderForm').addEventListener('submit',async e=>{
