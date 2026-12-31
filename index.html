@@ -525,12 +525,27 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
     </div>
   </div>
   <div class="panel">
+    <div class="sectionhead" style="margin-top:0"><div><h3>Founder directory</h3><p class="muted">Manage responsibilities and see each founder's active workload.</p></div><button class="secondary" type="button" onclick="loadFounderMembers()">Refresh founders</button></div>
+    <div id="founderDirectory" class="stats"><p class="muted">Sign in to load founder profiles.</p></div>
+    <form id="founderForm" style="margin-top:16px">
+      <input type="hidden" id="founderEditingId">
+      <div class="twocol">
+        <label>Founder name<br><input class="input" id="founderName" required maxlength="100" style="width:100%" placeholder="Founder name"></label>
+        <label>Team responsibility<br><select class="input" id="founderRole" style="width:100%"><option>Products & Affiliate Operations</option><option>Production & Strategy</option></select></label>
+        <label>Status<br><select class="input" id="founderStatus" style="width:100%"><option>Active</option><option>Inactive</option></select></label>
+      </div>
+      <label style="display:block;margin-top:12px">Responsibilities<br><textarea class="input" id="founderResponsibilities" rows="2" style="width:100%"></textarea></label>
+      <div class="actions"><button class="primary" id="saveFounderBtn" type="submit">Save founder</button><button class="secondary" type="button" onclick="resetFounderForm()">Clear</button></div>
+      <p class="muted" id="founderMessage" role="status"></p>
+    </form>
+  </div>
+  <div class="panel">
     <h3 id="taskFormHeading">＋ Create team task</h3>
     <form id="teamTaskForm">
       <input type="hidden" id="editingTaskId">
       <div class="twocol">
         <label>Task title<br><input class="input" id="taskTitle" required maxlength="180" style="width:100%" placeholder="e.g. Verify campaign traffic terms"></label>
-        <label>Assigned founder<br><select class="input" id="taskAssignee" required style="width:100%"><option value="Founder 1">Founder 1</option><option value="Founder 2">Founder 2</option><option value="Founder 3">Founder 3</option><option value="Founder 4">Founder 4</option></select></label>
+        <label>Assigned founder<br><select class="input" id="taskAssignee" required style="width:100%"><option value="">Loading founders…</option></select></label>
         <label>Priority<br><select class="input" id="taskPriority" style="width:100%"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select></label>
         <label>Status<br><select class="input" id="taskStatus" style="width:100%"><option>To Do</option><option>In Progress</option><option>Review</option><option>Completed</option><option>Cancelled</option></select></label>
         <label>Due date<br><input class="input" id="taskDueDate" type="date" style="width:100%"></label>
@@ -544,8 +559,8 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
     </form>
   </div>
   <div class="panel">
-    <div class="sectionhead" style="margin-top:0"><div><h3>Task register</h3><p class="muted">Filter by founder or status. Assignment labels are team-entered because all founders share one login.</p></div></div>
-    <div class="toolbar"><select class="input" id="taskFilterAssignee" onchange="renderTeamTasks()"><option value="">All founders</option><option>Founder 1</option><option>Founder 2</option><option>Founder 3</option><option>Founder 4</option></select><select class="input" id="taskFilterStatus" onchange="renderTeamTasks()"><option value="">All statuses</option><option>To Do</option><option>In Progress</option><option>Review</option><option>Completed</option><option>Cancelled</option></select><input class="input" id="taskSearch" placeholder="Search tasks…" oninput="renderTeamTasks()"></div>
+    <div class="sectionhead" style="margin-top:0"><div><h3>Task register</h3><p class="muted">Filter by founder or status. Assignments are recorded by the shared founder workspace.</p></div></div>
+    <div class="toolbar"><select class="input" id="taskFilterAssignee" onchange="renderTeamTasks()"><option value="">All founders</option></select><select class="input" id="taskFilterStatus" onchange="renderTeamTasks()"><option value="">All statuses</option><option>To Do</option><option>In Progress</option><option>Review</option><option>Completed</option><option>Cancelled</option></select><input class="input" id="taskSearch" placeholder="Search tasks…" oninput="renderTeamTasks()"></div>
     <div class="tablewrap"><table><thead><tr><th>Task</th><th>Assigned to</th><th>Priority</th><th>Status</th><th>Due date</th><th>Actions</th></tr></thead><tbody id="teamTaskRows"><tr><td colspan="6">Sign in to load tasks.</td></tr></tbody></table></div>
   </div>
 </div>
@@ -975,6 +990,74 @@ if(b.dataset.dash==="analytics"&&currentUser){document.getElementById("perfDate"
 
 
 let teamTaskCache=[];
+let founderMemberCache=[];
+
+function founderDefaultResponsibilities(role){
+  return role==='Products & Affiliate Operations'
+    ? 'Product research, discovery, evaluation, verification and affiliate campaign operations.'
+    : 'Content strategy, campaign planning, creative production, editing and publishing.';
+}
+function resetFounderForm(){
+  document.getElementById('founderForm').reset();
+  document.getElementById('founderEditingId').value='';
+  document.getElementById('founderMessage').textContent='';
+  document.getElementById('saveFounderBtn').textContent='Save founder';
+}
+async function loadFounderMembers(){
+  const box=document.getElementById('founderDirectory');
+  if(!currentUser){box.innerHTML='<p class="muted">Sign in to load founder profiles.</p>';return;}
+  box.innerHTML='<p class="muted">Loading founder profiles…</p>';
+  const {data,error}=await sb.from('founder_members').select('*').order('sort_order',{ascending:true});
+  if(error){box.innerHTML=`<p class="muted">Could not load founders: ${esc(error.message)}. Check that the V13 SQL migration ran successfully.</p>`;return;}
+  founderMemberCache=data||[];
+  renderFounderDirectory();
+  populateFounderSelects();
+}
+function renderFounderDirectory(){
+  const active=founderMemberCache.filter(f=>f.status==='Active');
+  document.getElementById('founderDirectory').innerHTML=founderMemberCache.map(f=>{
+    const assigned=teamTaskCache.filter(t=>t.founder_member_id===f.id&&!['Completed','Cancelled'].includes(t.status)).length;
+    const inProgress=teamTaskCache.filter(t=>t.founder_member_id===f.id&&t.status==='In Progress').length;
+    return `<div class="stat" style="min-width:220px"><small>${esc(f.role_title)} · ${esc(f.status)}</small><strong style="font-size:19px">${esc(f.member_name)}</strong><small>${esc(f.responsibilities||'Responsibilities not set')}</small><small><b>${assigned}</b> open tasks · <b>${inProgress}</b> in progress</small><div class="actions"><button class="linkbtn" type="button" onclick="editFounderMember('${f.id}')">Edit</button></div></div>`;
+  }).join('')||'<p class="muted">No founder profiles found.</p>';
+}
+function populateFounderSelects(){
+  const active=founderMemberCache.filter(f=>f.status==='Active');
+  const task=document.getElementById('taskAssignee'),filter=document.getElementById('taskFilterAssignee');
+  const prior=task.value;
+  task.innerHTML=active.map(f=>`<option value="${esc(f.id)}">${esc(f.member_name)} — ${esc(f.role_title)}</option>`).join('')||'<option value="">No active founders</option>';
+  if(active.some(f=>f.id===prior))task.value=prior;
+  const filterPrior=filter.value;
+  filter.innerHTML='<option value="">All founders</option>'+founderMemberCache.map(f=>`<option value="${esc(f.id)}">${esc(f.member_name)}</option>`).join('');
+  if(founderMemberCache.some(f=>f.id===filterPrior))filter.value=filterPrior;
+}
+document.getElementById('founderForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!currentUser){document.getElementById('founderMessage').textContent='Sign in first.';return;}
+  const btn=document.getElementById('saveFounderBtn'),msg=document.getElementById('founderMessage');
+  btn.disabled=true;msg.textContent='Saving founder…';
+  const role=document.getElementById('founderRole').value;
+  const payload={member_name:document.getElementById('founderName').value.trim(),role_title:role,status:document.getElementById('founderStatus').value,responsibilities:document.getElementById('founderResponsibilities').value.trim()||founderDefaultResponsibilities(role)};
+  try{
+    const id=document.getElementById('founderEditingId').value;
+    const result=id?await sb.from('founder_members').update(payload).eq('id',id):await sb.from('founder_members').insert(payload);
+    if(result.error)throw result.error;
+    msg.textContent='Founder profile saved.';
+    resetFounderForm();await loadFounderMembers();
+  }catch(err){msg.textContent=err.message||'Could not save founder.';}
+  finally{btn.disabled=false;}
+});
+function editFounderMember(id){
+  const f=founderMemberCache.find(x=>x.id===id);if(!f)return;
+  document.getElementById('founderEditingId').value=f.id;
+  document.getElementById('founderName').value=f.member_name;
+  document.getElementById('founderRole').value=f.role_title;
+  document.getElementById('founderStatus').value=f.status;
+  document.getElementById('founderResponsibilities').value=f.responsibilities||'';
+  document.getElementById('saveFounderBtn').textContent='Update founder';
+  document.getElementById('founderMessage').textContent='Editing founder profile.';
+  document.getElementById('founderForm').scrollIntoView({behavior:'smooth'});
+}
 async function populateTaskLinks(){
   const fill=async(id,table,labelField)=>{const el=document.getElementById(id);if(!el)return;const {data,error}=await sb.from(table).select(`id,${labelField}`).order(labelField,{ascending:true}).limit(300);if(error){console.warn('Could not load '+table,error);return;}const prior=el.value;el.innerHTML='<option value="">No '+(id==='taskProduct'?'product':id==='taskContent'?'content':'campaign')+' linked</option>'+(data||[]).map(x=>`<option value="${x.id}">${esc(x[labelField])}</option>`).join('');if(prior)el.value=prior;};
   await Promise.all([fill('taskProduct','products','product_name'),fill('taskContent','content_items','title'),fill('taskCampaign','affiliate_campaigns','campaign_name')]);
@@ -983,27 +1066,34 @@ async function loadTeamTasks(){
   const rows=document.getElementById('teamTaskRows');if(!currentUser){rows.innerHTML='<tr><td colspan="6">Sign in to load tasks.</td></tr>';return;}
   rows.innerHTML='<tr><td colspan="6">Loading tasks…</td></tr>';
   const {data,error}=await sb.from('team_tasks').select('*, products(product_name), content_items(title), affiliate_campaigns(campaign_name)').order('created_at',{ascending:false});
-  if(error){rows.innerHTML=`<tr><td colspan="6">Could not load tasks: ${esc(error.message)}</td></tr>`;document.getElementById('taskMessage').textContent='Check that the V9 team_tasks SQL migration ran successfully.';return;}
+  if(error){rows.innerHTML=`<tr><td colspan="6">Could not load tasks: ${esc(error.message)}</td></tr>`;document.getElementById('taskMessage').textContent='Check that the V9 team_tasks and V13 founder assignment migrations ran successfully.';return;}
   teamTaskCache=data||[];renderTeamTasks();
   const today=localDateValue();document.getElementById('taskOpen').textContent=teamTaskCache.filter(x=>!['Completed','Cancelled'].includes(x.status)).length;
   document.getElementById('taskProgress').textContent=teamTaskCache.filter(x=>x.status==='In Progress').length;
   document.getElementById('taskReview').textContent=teamTaskCache.filter(x=>x.status==='Review').length;
   document.getElementById('taskOverdue').textContent=teamTaskCache.filter(x=>x.due_date&&x.due_date<today&&!['Completed','Cancelled'].includes(x.status)).length;
   await populateTaskLinks();
+  await loadFounderMembers();
 }
 function renderTeamTasks(){
   const assignee=document.getElementById('taskFilterAssignee').value,status=document.getElementById('taskFilterStatus').value,q=document.getElementById('taskSearch').value.trim().toLowerCase();
-  const list=teamTaskCache.filter(x=>(!assignee||x.assigned_to===assignee)&&(!status||x.status===status)&&(!q||(`${x.title} ${x.description||''}`).toLowerCase().includes(q)));
-  document.getElementById('teamTaskRows').innerHTML=list.map(x=>`<tr><td><strong>${esc(x.title)}</strong>${x.description?`<br><small class="muted">${esc(x.description)}</small>`:''}${x.products?.product_name?`<br><small class="muted">Product: ${esc(x.products.product_name)}</small>`:''}${x.content_items?.title?`<br><small class="muted">Content: ${esc(x.content_items.title)}</small>`:''}${x.affiliate_campaigns?.campaign_name?`<br><small class="muted">Campaign: ${esc(x.affiliate_campaigns.campaign_name)}</small>`:''}</td><td>${esc(x.assigned_to)}</td><td>${esc(x.priority)}</td><td>${esc(x.status)}</td><td>${esc(x.due_date||'—')}</td><td><button class="linkbtn" type="button" onclick="editTeamTask('${x.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteTeamTask('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="6">No matching tasks.</td></tr>';
+  const list=teamTaskCache.filter(x=>(!assignee||x.founder_member_id===assignee)&&(!status||x.status===status)&&(!q||(`${x.title} ${x.description||''}`).toLowerCase().includes(q)));
+  document.getElementById('teamTaskRows').innerHTML=list.map(x=>{
+    const founder=founderMemberCache.find(f=>f.id===x.founder_member_id);
+    return `<tr><td><strong>${esc(x.title)}</strong>${x.description?`<br><small class="muted">${esc(x.description)}</small>`:''}${x.products?.product_name?`<br><small class="muted">Product: ${esc(x.products.product_name)}</small>`:''}${x.content_items?.title?`<br><small class="muted">Content: ${esc(x.content_items.title)}</small>`:''}${x.affiliate_campaigns?.campaign_name?`<br><small class="muted">Campaign: ${esc(x.affiliate_campaigns.campaign_name)}</small>`:''}</td><td>${esc(founder?.member_name||x.assigned_to||'Unassigned')}</td><td>${esc(x.priority)}</td><td>${esc(x.status)}</td><td>${esc(x.due_date||'—')}</td><td><button class="linkbtn" type="button" onclick="editTeamTask('${x.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteTeamTask('${x.id}')">Delete</button></td></tr>`;
+  }).join('')||'<tr><td colspan="6">No matching tasks.</td></tr>';
+  if(founderMemberCache.length)renderFounderDirectory();
 }
 function resetTeamTaskForm(){const f=document.getElementById('teamTaskForm');f.reset();document.getElementById('editingTaskId').value='';document.getElementById('taskFormHeading').textContent='＋ Create team task';document.getElementById('saveTaskBtn').textContent='Save task';document.getElementById('taskMessage').textContent='';}
 document.getElementById('teamTaskForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!currentUser){document.getElementById('taskMessage').textContent='Sign in first.';return;}
   const btn=document.getElementById('saveTaskBtn'),msg=document.getElementById('taskMessage');btn.disabled=true;msg.textContent='Saving…';
-  const payload={title:document.getElementById('taskTitle').value.trim(),description:document.getElementById('taskDescription').value.trim()||null,assigned_to:document.getElementById('taskAssignee').value,priority:document.getElementById('taskPriority').value,status:document.getElementById('taskStatus').value,due_date:document.getElementById('taskDueDate').value||null,product_id:document.getElementById('taskProduct').value||null,content_id:document.getElementById('taskContent').value||null,campaign_id:document.getElementById('taskCampaign').value||null};
+  const founderId=document.getElementById('taskAssignee').value;
+  const founder=founderMemberCache.find(f=>f.id===founderId);
+  const payload={title:document.getElementById('taskTitle').value.trim(),description:document.getElementById('taskDescription').value.trim()||null,assigned_to:founder?.member_name||'',founder_member_id:founderId||null,priority:document.getElementById('taskPriority').value,status:document.getElementById('taskStatus').value,due_date:document.getElementById('taskDueDate').value||null,product_id:document.getElementById('taskProduct').value||null,content_id:document.getElementById('taskContent').value||null,campaign_id:document.getElementById('taskCampaign').value||null};
   try{const id=document.getElementById('editingTaskId').value;const result=id?await sb.from('team_tasks').update(payload).eq('id',id):await sb.from('team_tasks').insert({...payload,created_by:currentUser.id});if(result.error)throw result.error;msg.textContent='Task saved successfully.';resetTeamTaskForm();await loadTeamTasks();}catch(err){msg.textContent=err.message||'Could not save task.';}finally{btn.disabled=false;}
 });
-function editTeamTask(id){const x=teamTaskCache.find(v=>v.id===id);if(!x)return;document.getElementById('editingTaskId').value=id;const pairs={taskTitle:x.title,taskDescription:x.description||'',taskAssignee:x.assigned_to,taskPriority:x.priority,taskStatus:x.status,taskDueDate:x.due_date||'',taskProduct:x.product_id||'',taskContent:x.content_id||'',taskCampaign:x.campaign_id||''};Object.entries(pairs).forEach(([k,v])=>document.getElementById(k).value=v);document.getElementById('taskFormHeading').textContent='Edit team task';document.getElementById('saveTaskBtn').textContent='Update task';document.getElementById('taskMessage').textContent='Editing selected task.';document.getElementById('teamTaskForm').scrollIntoView({behavior:'smooth'});}
+function editTeamTask(id){const x=teamTaskCache.find(v=>v.id===id);if(!x)return;document.getElementById('editingTaskId').value=id;const pairs={taskTitle:x.title,taskDescription:x.description||'',taskAssignee:x.founder_member_id||'',taskPriority:x.priority,taskStatus:x.status,taskDueDate:x.due_date||'',taskProduct:x.product_id||'',taskContent:x.content_id||'',taskCampaign:x.campaign_id||''};Object.entries(pairs).forEach(([k,v])=>document.getElementById(k).value=v);document.getElementById('taskFormHeading').textContent='Edit team task';document.getElementById('saveTaskBtn').textContent='Update task';document.getElementById('taskMessage').textContent='Editing selected task.';document.getElementById('teamTaskForm').scrollIntoView({behavior:'smooth'});}
 async function deleteTeamTask(id){if(!confirm('Delete this task?'))return;const {error}=await sb.from('team_tasks').delete().eq('id',id);if(error){document.getElementById('taskMessage').textContent=error.message;return;}await loadTeamTasks();}
 
 let notificationCache=[];
