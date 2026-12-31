@@ -159,6 +159,60 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 .calendar-event{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:4px 5px;margin:3px 0;background:var(--soft);color:var(--text);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .calendar-event:hover{filter:brightness(.96)}
 @media(max-width:620px){.calendar-grid{gap:3px}.calendar-cell{min-height:70px;padding:4px;border-radius:7px}.calendar-event{font-size:10px;padding:3px}.calendar-day-head{font-size:10px}}
+
+/* RUVANO V16 — Founder workspace visual system */
+#founder .wrap{width:min(100%,1480px);max-width:1480px;padding:24px 28px}
+#founder .dashboard{grid-template-columns:248px minmax(0,1fr);gap:24px;align-items:start}
+#founder .side{position:sticky;top:92px;padding:18px 12px;border-radius:20px;box-shadow:0 12px 32px #123b580d;max-height:calc(100vh - 112px);overflow-y:auto}
+#founder .side:before{content:"RUVANO";display:block;padding:4px 12px 2px;color:var(--navy);font-weight:900;letter-spacing:1.6px;font-size:17px}
+#founder .side:after{content:"Founder workspace";display:block;padding:0 12px 16px;color:var(--muted);font-size:11px;border-bottom:1px solid var(--line);margin-bottom:12px}
+#founder .side .label{padding:11px 12px 7px;color:#93a5b2;font-size:9px;letter-spacing:1.5px}
+#founder .side button{display:flex;align-items:center;gap:10px;padding:11px 12px;margin:3px 0;border-radius:11px;font-size:13px;color:#526b7e;transition:background .18s,color .18s,transform .18s}
+#founder .side button:hover{background:#f1f8fa;color:var(--navy);transform:translateX(2px)}
+#founder .side button.active{background:linear-gradient(100deg,#e7f8f5,#edf5ff);color:#075b79;box-shadow:inset 3px 0 #13b8aa;font-weight:800}
+#founder .dashmain{min-width:0}
+#founder .dashhead{padding:6px 2px 18px;border-bottom:1px solid var(--line);margin:0 0 18px;align-items:center}
+#founder .dashhead h1{font-size:30px;letter-spacing:-.7px}
+#founder .dashhead .eyebrow{font-size:10px}
+#founder .dashpage{animation:ruvanoFade .2s ease}
+@keyframes ruvanoFade{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+#founder .panel{border-radius:16px;box-shadow:0 8px 24px #123b5809;padding:21px;margin-top:16px}
+#founder .panel h3{font-size:16px;letter-spacing:-.15px}
+#founder .stats .stat{box-shadow:0 6px 18px #123b5808}
+#founder #authPanel{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 18px;background:linear-gradient(100deg,#fff,#f8fcfd);border-radius:14px;margin:0 0 18px}
+#founder #authPanel h3{margin:0;font-size:14px}
+#founder #authPanel>p{margin:0;font-size:12px}
+#founder #authPanel .twocol{display:flex;gap:8px;flex:1;min-width:260px}
+#founder #authPanel .input{min-width:0;flex:1;padding:9px 11px}
+#founder #authPanel .actions{margin:0;gap:8px}
+#founder #authPanel .actions button{padding:9px 13px}
+#founder #authMessage{flex-basis:100%}
+#founder #adminProductsPanel{margin-bottom:18px}
+#founder .dashpage>.panel:first-child{margin-top:0}
+#founder .toolbar{align-items:center}
+#founder table{min-width:680px}
+#founder .side .pill{margin-left:auto!important}
+@media(max-width:900px){
+ #founder .wrap{padding:18px 14px}
+ #founder .dashboard{grid-template-columns:minmax(0,1fr);gap:14px}
+ #founder .side{position:sticky;top:66px;z-index:4;max-height:none;display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap;padding:9px;margin:0;border-radius:13px}
+ #founder .side:before,#founder .side:after{display:none}
+ #founder .side .label{display:none}
+ #founder .side button{display:inline-flex;flex:0 0 auto;width:auto;margin:0;padding:10px 12px}
+ #founder .side button:hover{transform:none}
+ #founder .dashhead{position:relative}
+}
+@media(max-width:600px){
+ #founder .wrap{padding:13px 10px}
+ #founder .dashhead{align-items:flex-start;flex-direction:column}
+ #founder .dashhead h1{font-size:25px}
+ #founder .dashhead>button{width:100%}
+ #founder #authPanel{display:block;padding:13px}
+ #founder #authPanel .twocol{display:grid;grid-template-columns:1fr;min-width:0;margin-top:10px}
+ #founder #authPanel .actions{margin-top:10px}
+ #founder .panel{padding:15px}
+}
+
 </style>
 </head>
 <body>
@@ -251,15 +305,18 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 <div class="wrap">
 <div class="dashboard">
 <aside class="side">
-  <div class="label">RUVANO WORKSPACE</div>
+  <div class="label">WORKSPACE</div>
   <button class="active" data-dash="overview">◫ Overview</button>
+  <div class="label">OPERATIONS</div>
   <button data-dash="research">⌕ Product research</button>
-  <button data-dash="campaigns">↗ Campaigns</button>
+  <button data-dash="campaigns">↗ Affiliate campaigns</button>
   <button data-dash="content">▣ Content studio</button>
-  <button data-dash="analytics">▥ Performance</button>
-  <button data-dash="team">♙ Team</button>
+  <div class="label">INSIGHTS & TEAM</div>
+  <button data-dash="analytics">▥ Performance analytics</button>
+  <button data-dash="team">♙ Team & founders</button>
+  <div class="label">WORKSPACE HISTORY</div>
   <button data-dash="activity">◷ Activity log</button>
-  <button data-dash="notifications">🔔 Notifications <span id="notificationBadge" class="pill" style="margin-left:5px">0</span></button>
+  <button data-dash="notifications">♢ Notifications <span id="notificationBadge" class="pill" style="margin-left:5px">0</span></button>
 </aside>
 
 <div class="dashmain">
@@ -992,12 +1049,19 @@ window.scrollTo({top:0,behavior:'smooth'});
 
 document.querySelectorAll('#topnav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 
+// Keep the large product editor inside its own workspace page.
+const productAdminPanel=document.getElementById('adminProductsPanel');
+const researchPage=document.getElementById('dash-research');
+if(productAdminPanel&&researchPage)researchPage.insertBefore(productAdminPanel,researchPage.firstChild);
+
+// Clear page title labels and use consistent workspace names.
+const dashPageTitles={overview:'Overview',research:'Product Research',campaigns:'Affiliate Campaigns',content:'Content Studio',analytics:'Performance Analytics',team:'Team & Founders',activity:'Activity Log',notifications:'Notifications'};
 document.querySelectorAll('[data-dash]').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('[data-dash]').forEach(x=>x.classList.remove('active'));
 b.classList.add('active');
 document.querySelectorAll('.dashpage').forEach(x=>x.classList.add('hidden'));
 document.getElementById('dash-'+b.dataset.dash).classList.remove('hidden');
-document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^[◫⌕↗▣♙◷]\s*/,'');
+document.getElementById('dashTitle').textContent=dashPageTitles[b.dataset.dash]||b.textContent.trim();
 if(b.dataset.dash==="overview"&&currentUser)loadFounderDashboard();
 if(b.dataset.dash==="activity"&&currentUser)loadActivityLog();
 if(b.dataset.dash==="team"&&currentUser)loadTeamTasks();
