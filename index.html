@@ -8,7 +8,7 @@
 :root{--navy:#073b70;--blue:#0877aa;--teal:#13b8aa;--mint:#e9fbf8;--ink:#102a43;--muted:#6c8295;--line:#e3edf2;--bg:#f5f9fb;--white:#fff;--shadow:0 14px 38px #123b5812}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
-button,input,select,textarea{font:inherit}
+button,input,select{font:inherit}
 button{cursor:pointer;touch-action:manipulation}
 img{max-width:100%;height:auto}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #36b9b0;outline-offset:2px}
@@ -76,157 +76,165 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 .footer p{color:#a9c1d0;font-size:13px}
 .tagline{color:#16b6a8;font-weight:750}
 .mobilemenu{display:none}
-label{font-size:13px;font-weight:650;color:var(--ink)}
+
+/* Tablet */
 @media(max-width:850px){
-.topbar{height:66px;padding:0 18px;gap:10px}
-.brand{font-size:18px;letter-spacing:1px;gap:7px}
-.brand img{width:36px;height:36px}
-.nav{display:none;position:absolute;left:12px;right:12px;top:60px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch;gap:4px}
-.nav.mobile-open{display:flex}
-.nav button{text-align:left;width:100%;padding:12px 13px}
-.topbar>.primary:not(.mobilemenu){display:none}
-.mobilemenu{display:block;padding:9px 13px;font-size:13px;white-space:nowrap}
-.wrap{padding:25px 18px}
-.hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:26px}
-.hero img{width:100%;max-height:240px;object-fit:contain}
-.hero h1{letter-spacing:-1.2px}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-.dashboard{grid-template-columns:minmax(0,1fr);gap:14px}
-.side{position:static;display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap;padding:8px;scrollbar-width:thin}
-.side button{display:inline-flex;flex:0 0 auto;width:auto;margin:0;padding:10px 12px}
-.side .label{display:none}
-.dashhead{gap:12px}
-.dashhead h1{font-size:25px}
-.panel{padding:17px}
+  .topbar{height:66px;padding:0 18px;gap:10px}
+  .brand{font-size:18px;letter-spacing:1px;gap:7px}
+  .brand img{width:36px;height:36px}
+  .nav{display:none;position:absolute;left:12px;right:12px;top:60px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch;gap:4px}
+  .nav.mobile-open{display:flex}
+  .nav button{text-align:left;width:100%;padding:12px 13px}
+  .topbar>.primary:not(.mobilemenu){display:none}
+  .mobilemenu{display:block;padding:9px 13px;font-size:13px;white-space:nowrap}
+  .wrap{padding:25px 18px}
+  .hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:26px}
+  .hero img{width:100%;max-height:240px;object-fit:contain}
+  .hero h1{letter-spacing:-1.2px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard{grid-template-columns:minmax(0,1fr);gap:14px}
+  .side{position:static;display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap;padding:8px;scrollbar-width:thin}
+  .side button{display:inline-flex;flex:0 0 auto;width:auto;margin:0;padding:10px 12px}
+  .side .label{display:none}
+  .dashhead{gap:12px}
+  .dashhead h1{font-size:25px}
+  .panel{padding:17px}
 }
+
+/* Mobile */
 @media(max-width:600px){
-body{font-size:14px}
-.topbar{height:62px;padding:0 12px}
-.brand{font-size:17px}
-.brand img{width:32px;height:32px}
-.wrap{padding:19px 13px}
-.hero{padding:21px 17px;border-radius:18px;gap:12px}
-.hero h1{font-size:clamp(32px,9vw,43px);line-height:1.04;margin:10px 0}
-.hero p{font-size:14px;line-height:1.6}
-.hero img{max-height:170px;border-radius:11px}
-.actions{display:grid;grid-template-columns:1fr;gap:9px}
-.actions button{width:100%;min-height:44px}
-.sectionhead{align-items:flex-start;margin:25px 0 13px}
-.sectionhead h2{font-size:21px}
-.sectionhead>span{width:100%}
-.grid{grid-template-columns:minmax(0,1fr);gap:12px}
-.card{padding:14px;border-radius:14px}
-.product-art{height:125px;margin-bottom:11px}
-.card h3{font-size:16px}
-.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.stat{padding:12px;border-radius:12px}
-.stat small{font-size:10px}
-.stat strong{font-size:21px}
-.twocol{grid-template-columns:minmax(0,1fr);gap:10px}
-.panel{padding:14px;margin-top:12px;border-radius:14px}
-.panel h3{font-size:16px}
-.dashhead h1{font-size:23px}
-.dashhead .muted{font-size:12px}
-.side{margin:0 -2px;padding:7px}
-.side button{font-size:12px;padding:9px 10px}
-.toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.toolbar input,.toolbar select,.toolbar button{width:100%;min-height:42px}
-.notice{font-size:11px;padding:10px}
-.footer{padding:27px 18px;margin-top:28px}
-.footer p{font-size:12px}
-.tablewrap{margin:0 -2px;width:calc(100% + 4px)}
+  body{font-size:14px}
+  .topbar{height:62px;padding:0 12px}
+  .brand{font-size:17px}
+  .brand img{width:32px;height:32px}
+  .wrap{padding:19px 13px}
+  .hero{padding:21px 17px;border-radius:18px;gap:12px}
+  .hero h1{font-size:clamp(32px,9vw,43px);line-height:1.04;margin:10px 0}
+  .hero p{font-size:14px;line-height:1.6}
+  .hero img{max-height:170px;border-radius:11px}
+  .actions{display:grid;grid-template-columns:1fr;gap:9px}
+  .actions button{width:100%;min-height:44px}
+  .sectionhead{align-items:flex-start;margin:25px 0 13px}
+  .sectionhead h2{font-size:21px}
+  .sectionhead>span{width:100%}
+  .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .card{padding:14px;border-radius:14px}
+  .product-art{height:125px;margin-bottom:11px}
+  .card h3{font-size:16px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat{padding:12px;border-radius:12px}
+  .stat small{font-size:10px}
+  .stat strong{font-size:21px}
+  .twocol{grid-template-columns:minmax(0,1fr);gap:10px}
+  .panel{padding:14px;margin-top:12px;border-radius:14px}
+  .panel h3{font-size:16px}
+  .dashhead h1{font-size:23px}
+  .dashhead .muted{font-size:12px}
+  .side{margin:0 -2px;padding:7px}
+  .side button{font-size:12px;padding:9px 10px}
+  .toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .toolbar input,.toolbar select,.toolbar button{width:100%;min-height:42px}
+  .notice{font-size:11px;padding:10px}
+  .footer{padding:27px 18px;margin-top:28px}
+  .footer p{font-size:12px}
+  .tablewrap{margin:0 -2px;width:calc(100% + 4px)}
 }
+
+/* Very small phones */
 @media(max-width:360px){
-.topbar{padding:0 9px}
-.brand{font-size:15px}
-.mobilemenu{padding:8px 10px}
-.hero{padding:18px 14px}
-.stats{grid-template-columns:1fr 1fr}
-.stat strong{font-size:19px}
+  .topbar{padding:0 9px}
+  .brand{font-size:15px}
+  .mobilemenu{padding:8px 10px}
+  .hero{padding:18px 14px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat strong{font-size:19px}
 }
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<div class="brand"><img src="ruvano-logo.webp" alt="RUVANO logo">RUVANO</div>
-<nav class="nav" id="topnav">
-<button class="active" data-view="home">Discover</button>
-<button data-view="products">Products</button>
-<button data-view="about">About</button>
-<button data-view="founder">Founder workspace</button>
-</nav>
-<button class="primary mobilemenu" id="mobileMenuBtn" aria-expanded="false" aria-controls="topnav" onclick="toggleMobileNav()">Menu ☰</button>
-<button class="primary" onclick="showView('founder')">Team dashboard ↗</button>
+  <div class="brand"><img src="ruvano-logo.webp" alt="RUVANO logo">RUVANO</div>
+  <nav class="nav" id="topnav">
+    <button class="active" data-view="home">Discover</button>
+    <button data-view="products">Products</button>
+    <button data-view="about">About</button>
+    <button data-view="founder">Founder workspace</button>
+  </nav>
+  <button class="primary mobilemenu" id="mobileMenuBtn" aria-expanded="false" aria-controls="topnav" onclick="toggleMobileNav()">Menu ☰</button>
+  <button class="primary" onclick="showView('founder')">Team dashboard ↗</button>
 </header>
 
 <main>
 <section id="home" class="view">
 <div class="wrap">
-<div class="hero">
-<div>
-<div class="eyebrow">Curated finds · Smarter choices</div>
-<h1>Discover products worth knowing.</h1>
-<p>From clever tech accessories to everyday essentials, RUVANO helps you explore useful finds and understand what makes them worth a closer look.</p>
-<div class="actions">
-<button class="primary" onclick="showView('products')">Explore discoveries →</button>
-<button class="secondary" onclick="showView('about')">How RUVANO works</button>
-</div>
-</div>
-<img src="ruvano-banner.webp" alt="RUVANO brand banner">
-</div>
-<div class="sectionhead">
-<div><div class="eyebrow">Explore by interest</div><h2>Find your next useful thing</h2></div>
-<span class="muted">A considered collection, not endless listings.</span>
-</div>
-<div class="grid">
-<article class="card"><div class="product-art">✦</div><span class="pill">BEAUTY</span><h3>Beauty discoveries</h3><p>Explore beauty tools and accessories with clear, verified product information.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Beauty')">Explore beauty →</button></div></article>
-<article class="card"><div class="product-art">💪</div><span class="pill">FITNESS</span><h3>Fitness essentials</h3><p>Discover practical workout accessories and fitness equipment.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Fitness')">Explore fitness →</button></div></article>
-<article class="card"><div class="product-art">⌘</div><span class="pill">TECHNOLOGY</span><h3>Smarter tech finds</h3><p>Explore useful devices, gadgets and technology accessories.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Technology')">Explore tech →</button></div></article>
-</div>
-<div class="sectionhead">
-<div><div class="eyebrow">Editor's shortlist</div><h2>Worth a closer look</h2></div>
-<button class="secondary" onclick="showView('products')">View all</button>
-</div>
-<div class="grid" id="homeProducts"></div>
-<div class="notice">Affiliate transparency: Some product links may be affiliate links. If you purchase through them, RUVANO may earn a commission at no additional cost to you. Product availability and prices can change; verify details with the seller.</div>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Curated finds · Smarter choices</div>
+      <h1>Discover products worth knowing.</h1>
+      <p>From clever tech accessories to everyday essentials, RUVANO helps you explore useful finds and understand what makes them worth a closer look.</p>
+      <div class="actions">
+        <button class="primary" onclick="showView('products')">Explore discoveries →</button>
+        <button class="secondary" onclick="showView('about')">How RUVANO works</button>
+      </div>
+    </div>
+    <img src="ruvano-banner.webp" alt="RUVANO brand banner">
+  </div>
+
+  <div class="sectionhead">
+    <div><div class="eyebrow">Explore by interest</div><h2>Find your next useful thing</h2></div>
+    <span class="muted">A considered collection, not endless listings.</span>
+  </div>
+
+  <div class="grid">
+    <article class="card"><div class="product-art">✦</div><span class="pill">BEAUTY</span><h3>Beauty discoveries</h3><p>Explore beauty tools and accessories with clear, verified product information.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Beauty')">Explore beauty →</button></div></article>
+    <article class="card"><div class="product-art">💪</div><span class="pill">FITNESS</span><h3>Fitness essentials</h3><p>Discover practical workout accessories and fitness equipment.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Fitness')">Explore fitness →</button></div></article>
+    <article class="card"><div class="product-art">⌘</div><span class="pill">TECHNOLOGY</span><h3>Smarter tech finds</h3><p>Explore useful devices, gadgets and technology accessories.</p><div class="cardfoot"><button class="linkbtn" onclick="filterProducts('Technology')">Explore tech →</button></div></article>
+  </div>
+
+  <div class="sectionhead">
+    <div><div class="eyebrow">Editor's shortlist</div><h2>Worth a closer look</h2></div>
+    <button class="secondary" onclick="showView('products')">View all</button>
+  </div>
+  <div class="grid" id="homeProducts"></div>
+  <div class="notice">Affiliate transparency: Some product links may be affiliate links. If you purchase through them, RUVANO may earn a commission at no additional cost to you. Product availability and prices can change; verify details with the seller.</div>
 </div>
 </section>
 
 <section id="products" class="view hidden">
 <div class="wrap">
-<div class="eyebrow">RUVANO catalogue</div>
-<h1 style="color:var(--navy);margin:5px 0 8px">Explore discoveries</h1>
-<p class="muted">Browse RUVANO products. Product availability and prices may change; verify details with the seller.</p>
-<div class="toolbar">
-<input class="input" id="search" placeholder="Search products..." oninput="renderProducts()">
-<select class="input" id="category" onchange="renderProducts()">
-<option value="All">All categories</option>
-<option value="Beauty">Beauty</option>
-<option value="Fitness">Fitness</option>
-<option value="Technology">Technology</option>
-</select>
-</div>
-<div class="grid" id="productGrid"></div>
+  <div class="eyebrow">RUVANO catalogue</div>
+  <h1 style="color:var(--navy);margin:5px 0 8px">Explore discoveries</h1>
+  <p class="muted">Browse verified RUVANO product discoveries.</p>
+  <div class="toolbar">
+    <input class="input" id="search" placeholder="Search products..." oninput="renderProducts()">
+    <select class="input" id="category" onchange="renderProducts()">
+      <option value="All">All categories</option>
+      <option>Beauty</option>
+      <option>Fitness</option>
+      <option value="Technology">Technology</option>
+    </select>
+  </div>
+  <div class="grid" id="productGrid"></div>
 </div>
 </section>
 
 <section id="about" class="view hidden">
 <div class="wrap">
-<div class="hero">
-<div>
-<div class="eyebrow">About RUVANO</div>
-<h1>Grow. Earn. Together.</h1>
-<p>RUVANO is an independent product discovery brand built to help people find useful, interesting and thoughtfully selected products.</p>
-<p>We research products, explain their practical value and connect readers to sellers. We aim to be clear about affiliate relationships and honest about product limitations.</p>
-</div>
-<img src="ruvano-logo.webp" alt="RUVANO logo" style="max-height:300px;object-fit:contain;background:#fff">
-</div>
-<div class="twocol">
-<div class="panel"><h3>Our promise</h3><p class="muted">Curated recommendations, understandable information, transparent links and no invented product claims.</p></div>
-<div class="panel"><h3>How we may earn</h3><p class="muted">Some links may be affiliate links. Commission eligibility depends on the advertiser and campaign terms. Clicking a link does not necessarily generate revenue.</p></div>
-</div>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">About RUVANO</div>
+      <h1>Grow. Earn. Together.</h1>
+      <p>RUVANO is an independent product discovery brand built to help people find useful, interesting and thoughtfully selected products.</p>
+      <p>We research products, explain their practical value and connect readers to sellers. We aim to be clear about affiliate relationships and honest about product limitations.</p>
+    </div>
+    <img src="ruvano-logo.webp" alt="RUVANO logo" style="max-height:300px;object-fit:contain;background:#fff">
+  </div>
+  <div class="twocol">
+    <div class="panel"><h3>Our promise</h3><p class="muted">Curated recommendations, understandable information, transparent links and no invented product claims.</p></div>
+    <div class="panel"><h3>How we may earn</h3><p class="muted">Some links may be affiliate links. Commission eligibility depends on the advertiser and campaign terms. Clicking a link does not necessarily generate revenue.</p></div>
+  </div>
 </div>
 </section>
 
@@ -234,136 +242,125 @@ body{font-size:14px}
 <div class="wrap">
 <div class="dashboard">
 <aside class="side">
-<div class="label">RUVANO WORKSPACE</div>
-<button class="active" data-dash="overview">◫ Overview</button>
-<button data-dash="research">⌕ Product research</button>
-<button data-dash="campaigns">↗ Campaigns</button>
-<button data-dash="content">▣ Content studio</button>
-<button data-dash="analytics">▥ Analytics</button>
-<button data-dash="team">♙ Team</button>
+  <div class="label">RUVANO WORKSPACE</div>
+  <button class="active" data-dash="overview">◫ Overview</button>
+  <button data-dash="research">⌕ Product research</button>
+  <button data-dash="campaigns">↗ Campaigns</button>
+  <button data-dash="content">▣ Content studio</button>
+  <button data-dash="analytics">▥ Analytics</button>
+  <button data-dash="team">♙ Team</button>
 </aside>
 
 <div class="dashmain">
-<div id="authPanel" class="panel">
-<h3>Founder login</h3>
-<p class="muted">Sign in using the shared RUVANO founder account.</p>
-<div class="twocol">
-<input class="input" id="loginEmail" type="email" autocomplete="username" placeholder="Business email">
-<input class="input" id="loginPassword" type="password" autocomplete="current-password" placeholder="Password">
-</div>
-<div class="actions">
-<button class="primary" id="loginBtn" onclick="signInFounder()">Sign in</button>
-<button class="secondary hidden" id="logoutBtn" onclick="signOutFounder()">Sign out</button>
-</div>
-<p id="authMessage" class="muted" role="status"></p>
-</div>
-
-<div id="adminProductsPanel" class="panel hidden">
-<div class="sectionhead" style="margin-top:0">
-<div><h3>Product management</h3><p class="muted">Add products to the live RUVANO catalogue.</p></div>
-<span class="pill" id="authStatus">SIGNED OUT</span>
-</div>
-<form id="productForm">
-<input type="hidden" id="editingProductId">
-<div class="twocol">
+<div class="panel" id="authPanel"><h3>Founder login</h3><p class="muted">Sign in with the shared RUVANO founder account.</p><div class="twocol"><input class="input" id="loginEmail" type="email" autocomplete="username" placeholder="Business email"><input class="input" id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div><div class="actions"><button class="primary" id="loginBtn" onclick="signInFounder()">Sign in</button><button class="secondary hidden" id="logoutBtn" onclick="signOutFounder()">Sign out</button></div><p class="muted" id="authMessage" role="status"></p></div>
+<div class="panel hidden" id="adminProductsPanel"><div class="sectionhead" style="margin-top:0"><div><h3>Product management</h3><p class="muted">Manage the live RUVANO catalogue.</p></div><span class="pill" id="authStatus">SIGNED OUT</span></div>
+<form id="productForm"><input type="hidden" id="editingProductId"><div class="twocol">
 <label>Product name<br><input class="input" id="pName" required maxlength="160" style="width:100%"></label>
-<label>Category<br><select class="input" id="pCategory" required style="width:100%"><option value="Beauty">Beauty</option><option value="Fitness">Fitness</option><option value="Technology">Technology</option></select></label>
-<label>Brand<br><input class="input" id="pBrand" maxlength="120" style="width:100%"></label>
-<label>Price (₹)<br><input class="input" id="pPrice" type="number" min="0" step="0.01" style="width:100%"></label>
-<label>Product image<br><input class="input" id="pImage" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%"></label>
-<label>Affiliate URL<br><input class="input" id="pAffiliate" type="url" required placeholder="https://..." style="width:100%"></label>
-<label>Original product URL<br><input class="input" id="pOriginal" type="url" placeholder="https://..." style="width:100%"></label>
-<label>Featured product?<br><select class="input" id="pFeatured" style="width:100%"><option value="false">No</option><option value="true">Yes</option></select></label>
+<label>Category<br><select class="input" id="pCategory" style="width:100%"><option>Beauty</option><option>Fitness</option><option>Technology</option></select></label>
+<label>Brand<br><input class="input" id="pBrand" style="width:100%"></label><label>Price (₹)<br><input class="input" id="pPrice" type="number" min="0" step="0.01" style="width:100%"></label>
+<label>Product image (JPG/PNG/WebP, max 5 MB)<br><input class="input" id="pImage" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%"></label>
+<label>Affiliate URL<br><input class="input" id="pAffiliate" type="url" required style="width:100%" placeholder="https://..."></label>
+<label>Original product URL<br><input class="input" id="pOriginal" type="url" style="width:100%"></label>
+<label>Featured?<br><select class="input" id="pFeatured" style="width:100%"><option value="false">No</option><option value="true">Yes</option></select></label></div>
+<label style="display:block;margin-top:12px">Description<br><textarea class="input" id="pDescription" rows="3" style="width:100%"></textarea></label>
+<h3 style="margin:22px 0 8px">Research score (1–5 each)</h3>
+<p class="muted">Score only after checking evidence. Total is calculated automatically out of 35.</p>
+<div class="twocol">
+<label>Demand<br><input class="input scoreField" id="demand_score" type="number" min="1" max="5" step="1"></label>
+<label>Problem solving<br><input class="input scoreField" id="problem_solving_score" type="number" min="1" max="5" step="1"></label>
+<label>Visual appeal<br><input class="input scoreField" id="visual_appeal_score" type="number" min="1" max="5" step="1"></label>
+<label>Content potential<br><input class="input scoreField" id="content_potential_score" type="number" min="1" max="5" step="1"></label>
+<label>Price attractiveness<br><input class="input scoreField" id="price_attractiveness_score" type="number" min="1" max="5" step="1"></label>
+<label>Trustworthiness<br><input class="input scoreField" id="trustworthiness_score" type="number" min="1" max="5" step="1"></label>
+<label>Competition opportunity<br><input class="input scoreField" id="competition_opportunity_score" type="number" min="1" max="5" step="1"></label>
 </div>
-<label style="display:block;margin-top:12px">Description<br><textarea class="input" id="pDescription" rows="3" maxlength="1200" style="width:100%"></textarea></label>
-<label style="display:block;margin-top:12px">Status<br><select class="input" id="pStatus"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
-<div class="actions">
-<button class="primary" type="submit" id="saveProductBtn">Save product</button>
-<button class="secondary" type="button" onclick="resetProductForm()">Clear form</button>
+<p><strong>Research total: <span id="researchTotal">0</span> / 35</strong></p>
+<h3 style="margin:22px 0 8px">Verification checklist</h3>
+<div class="twocol">
+<label><input type="checkbox" id="product_details_verified"> Product details verified</label>
+<label><input type="checkbox" id="seller_verified"> Seller verified</label>
+<label><input type="checkbox" id="price_verified"> Current price verified</label>
+<label><input type="checkbox" id="affiliate_campaign_verified"> Cuelinks campaign verified</label>
+<label><input type="checkbox" id="traffic_permissions_verified"> India + Instagram/social traffic permissions checked</label>
+<label><input type="checkbox" id="claims_verified"> Product claims verified</label>
 </div>
-<p class="muted" id="productMessage" role="status"></p>
-</form>
-<div class="tablewrap">
-<table>
-<thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
-<tbody id="adminProductRows"></tbody>
-</table>
+<label style="display:block;margin-top:12px">Research / review notes<br><textarea class="input" id="pReviewNotes" rows="3" style="width:100%" placeholder="Evidence, source links, concerns, next steps…"></textarea></label>
+<div class="twocol" style="margin-top:12px">
+<label>Approval stage<br><select class="input" id="pApprovalStatus"><option value="draft">Draft</option><option value="research">Under research</option><option value="verified">Verified</option><option value="approved">Approved</option></select></label>
+<label>Catalogue status<br><select class="input" id="pStatus"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
 </div>
-</div>
-
+<div class="actions"><button class="primary" id="saveProductBtn" type="submit">Save product</button><button class="secondary" type="button" onclick="resetProductForm()">Clear form</button></div><p class="muted" id="productMessage" role="status"></p></form>
+<div class="tablewrap"><table><thead><tr><th>Product</th><th>Category</th><th>Score</th><th>Approval</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminProductRows"></tbody></table></div></div>
 <div class="dashhead">
-<div>
-<div class="eyebrow">Internal workspace · Founder access</div>
-<h1 id="dashTitle">Founder overview</h1>
-<div class="muted">Plan, review and coordinate RUVANO's affiliate workflow.</div>
-</div>
-<span class="pill">RUVANO TEAM</span>
+  <div><div class="eyebrow">Internal workspace · Founder access</div><h1 id="dashTitle">Founder overview</h1><div class="muted">Plan, review and coordinate RUVANO's affiliate workflow.</div></div>
+  <span class="pill">DEMO DATA</span>
 </div>
 
 <div id="dash-overview" class="dashpage">
-<div class="stats">
-<div class="stat"><small>Products researched</small><strong>30</strong><small class="muted">Illustrative target</small></div>
-<div class="stat"><small>Campaigns checked</small><strong>8</strong><small class="muted">Illustrative target</small></div>
-<div class="stat"><small>Scripts drafted</small><strong>12</strong><small class="muted">Illustrative target</small></div>
-<div class="stat"><small>Reels ready</small><strong>4</strong><small class="muted">Illustrative target</small></div>
-</div>
-<div class="twocol">
-<div class="panel"><h3>Workflow progress</h3>
-<div class="barrow"><span>Research</span><div class="bar"><i style="width:72%"></i></div><b>72%</b></div>
-<div class="barrow"><span>Campaign checks</span><div class="bar"><i style="width:45%"></i></div><b>45%</b></div>
-<div class="barrow"><span>Scripts</span><div class="bar"><i style="width:60%"></i></div><b>60%</b></div>
-<div class="barrow"><span>Production</span><div class="bar"><i style="width:35%"></i></div><b>35%</b></div>
-<p class="muted" style="font-size:11px">Example progress only. Not connected to your real accounts.</p>
-</div>
-<div class="panel"><h3>Next team actions</h3><p>☐ Verify product details and seller</p><p>☐ Confirm campaign traffic permissions</p><p>☐ Approve script and visual claims</p><p>☐ Add real tracking link after approval</p></div>
-</div>
+  <div class="stats">
+    <div class="stat"><small>Products researched</small><strong>30</strong><small class="muted">Illustrative target</small></div>
+    <div class="stat"><small>Campaigns checked</small><strong>8</strong><small class="muted">Illustrative target</small></div>
+    <div class="stat"><small>Scripts drafted</small><strong>12</strong><small class="muted">Illustrative target</small></div>
+    <div class="stat"><small>Reels ready</small><strong>4</strong><small class="muted">Illustrative target</small></div>
+  </div>
+  <div class="twocol">
+    <div class="panel"><h3>Workflow progress</h3>
+      <div class="barrow"><span>Research</span><div class="bar"><i style="width:72%"></i></div><b>72%</b></div>
+      <div class="barrow"><span>Campaign checks</span><div class="bar"><i style="width:45%"></i></div><b>45%</b></div>
+      <div class="barrow"><span>Scripts</span><div class="bar"><i style="width:60%"></i></div><b>60%</b></div>
+      <div class="barrow"><span>Production</span><div class="bar"><i style="width:35%"></i></div><b>35%</b></div>
+      <p class="muted" style="font-size:11px">Example progress only. Not connected to your real accounts.</p>
+    </div>
+    <div class="panel"><h3>Next team actions</h3><p>☐ Verify product details and seller</p><p>☐ Confirm campaign traffic permissions</p><p>☐ Approve script and visual claims</p><p>☐ Add real tracking link after approval</p></div>
+  </div>
 </div>
 
 <div id="dash-research" class="dashpage hidden">
-<div class="panel"><h3>Product research tracker</h3>
-<div class="toolbar"><input class="input" placeholder="Search research list..." oninput="filterTable(this,'researchTable')"><button class="primary" onclick="document.getElementById('productForm').scrollIntoView({behavior:'smooth'})">＋ Add product</button></div>
-<div class="tablewrap"><table id="researchTable"><thead><tr><th>Product concept</th><th>Category</th><th>Audience</th><th>Research score</th><th>Stage</th></tr></thead><tbody>
-<tr><td>Sample beauty accessory</td><td>Beauty</td><td>Beauty shoppers</td><td>—</td><td><span class="status pending">Research</span></td></tr>
-<tr><td>Resistance bands</td><td>Fitness</td><td>Fitness enthusiasts</td><td>—</td><td><span class="status pending">Research</span></td></tr>
-<tr><td>USB-C hub</td><td>Technology</td><td>Laptop users</td><td>—</td><td><span class="status">Research</span></td></tr>
-</tbody></table></div>
-</div>
+  <div class="panel"><h3>Product research tracker</h3>
+    <div class="toolbar"><input class="input" placeholder="Search research list..." oninput="filterTable(this,'researchTable')"><button class="primary" onclick="alert('Prototype: connect this form to your shared Google Sheet or database.')">＋ Add product</button></div>
+    <div class="tablewrap"><table id="researchTable"><thead><tr><th>Product concept</th><th>Category</th><th>Audience</th><th>Research score</th><th>Stage</th></tr></thead><tbody>
+      <tr><td>Adjustable laptop stand</td><td>Desk</td><td>Students / professionals</td><td>29 / 35</td><td><span class="status">Shortlist</span></td></tr>
+      <tr><td>Multi-port USB-C hub</td><td>Tech</td><td>Laptop users</td><td>27 / 35</td><td><span class="status">Shortlist</span></td></tr>
+      <tr><td>Travel cable organiser</td><td>Lifestyle</td><td>Travellers</td><td>23 / 35</td><td><span class="status pending">Review</span></td></tr>
+    </tbody></table></div>
+  </div>
 </div>
 
 <div id="dash-campaigns" class="dashpage hidden">
-<div class="notice">Do not treat these as live Cuelinks campaigns. Enter only campaign details verified inside your approved Cuelinks account.</div>
-<div class="panel"><h3>Affiliate campaign checklist</h3><div class="tablewrap"><table><thead><tr><th>Check</th><th>Required evidence</th><th>Status</th></tr></thead><tbody>
-<tr><td>Payment model</td><td>CPC / CPS / CPA shown by advertiser</td><td><span class="status pending">To verify</span></td></tr>
-<tr><td>Country</td><td>India traffic permitted</td><td><span class="status pending">To verify</span></td></tr>
-<tr><td>Traffic source</td><td>Instagram / social permitted</td><td><span class="status pending">To verify</span></td></tr>
-<tr><td>Organic traffic</td><td>Allowed in campaign terms</td><td><span class="status pending">To verify</span></td></tr>
-<tr><td>Tracking & payout</td><td>Validation rules and payout conditions</td><td><span class="status pending">To verify</span></td></tr>
-</tbody></table></div></div>
+  <div class="notice">Do not treat these as live Cuelinks campaigns. Enter only campaign details verified inside your approved Cuelinks account.</div>
+  <div class="panel"><h3>Affiliate campaign checklist</h3><div class="tablewrap"><table><thead><tr><th>Check</th><th>Required evidence</th><th>Status</th></tr></thead><tbody>
+    <tr><td>Payment model</td><td>CPC / CPS / CPA shown by advertiser</td><td><span class="status pending">To verify</span></td></tr>
+    <tr><td>Country</td><td>India traffic permitted</td><td><span class="status pending">To verify</span></td></tr>
+    <tr><td>Traffic source</td><td>Instagram / social permitted</td><td><span class="status pending">To verify</span></td></tr>
+    <tr><td>Organic traffic</td><td>Allowed in campaign terms</td><td><span class="status pending">To verify</span></td></tr>
+    <tr><td>Tracking & payout</td><td>Validation rules and payout conditions</td><td><span class="status pending">To verify</span></td></tr>
+  </tbody></table></div></div>
 </div>
 
 <div id="dash-content" class="dashpage hidden">
-<div class="panel"><h3>Content pipeline</h3><div class="tablewrap"><table><thead><tr><th>Video concept</th><th>Format</th><th>Owner</th><th>Status</th></tr></thead><tbody>
-<tr><td>Beauty tools worth exploring</td><td>AI-assisted showcase</td><td>Creative</td><td><span class="status pending">Script</span></td></tr>
-<tr><td>Fitness accessory guide</td><td>Explainer</td><td>Marketing</td><td><span class="status pending">Research</span></td></tr>
-<tr><td>Useful tech discoveries</td><td>Product showcase</td><td>Creative</td><td><span class="status">Concept</span></td></tr>
-</tbody></table></div></div>
-<div class="panel"><h3>Script checklist</h3><p>☐ Hook in first 2–3 seconds</p><p>☐ Product features verified</p><p>☐ Visuals do not misrepresent the product</p><p>☐ Clear CTA and affiliate disclosure</p></div>
+  <div class="panel"><h3>Content pipeline</h3><div class="tablewrap"><table><thead><tr><th>Video concept</th><th>Format</th><th>Owner</th><th>Status</th></tr></thead><tbody>
+    <tr><td>Beauty tools worth exploring</td><td>AI-assisted showcase</td><td>Creative</td><td><span class="status pending">Script</span></td></tr>
+    <tr><td>Fitness accessory guide</td><td>Explainer</td><td>Marketing</td><td><span class="status pending">Research</span></td></tr>
+    <tr><td>Useful tech discoveries</td><td>Product showcase</td><td>Creative</td><td><span class="status">Concept</span></td></tr>
+  </tbody></table></div></div>
+  <div class="panel"><h3>Script checklist</h3><p>☐ Hook in first 2–3 seconds</p><p>☐ Product features verified</p><p>☐ Visuals do not misrepresent the product</p><p>☐ Clear CTA and affiliate disclosure</p></div>
 </div>
 
 <div id="dash-analytics" class="dashpage hidden">
-<div class="notice">Analytics is a layout preview. No Instagram, Cuelinks or website data is connected.</div>
-<div class="stats"><div class="stat"><small>Reach</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Link clicks</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Valid clicks</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Validated revenue</small><strong>₹—</strong><small>Awaiting data</small></div></div>
-<div class="panel"><h3>What to track</h3><p>Instagram: reach, plays, average watch time, shares, saves, profile visits.</p><p>Website: product page views, outbound clicks, click-through rate.</p><p>Cuelinks: reported clicks, validated clicks, conversions and approved earnings.</p></div>
+  <div class="notice">Analytics is a layout preview. No Instagram, Cuelinks or website data is connected. Replace demo values with exported reports.</div>
+  <div class="stats"><div class="stat"><small>Reach</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Link clicks</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Valid clicks</small><strong>—</strong><small>Awaiting data</small></div><div class="stat"><small>Validated revenue</small><strong>₹—</strong><small>Awaiting data</small></div></div>
+  <div class="panel"><h3>What to track</h3><p>Instagram: reach, plays, average watch time, shares, saves, profile visits.</p><p>Website: product page views, outbound clicks, click-through rate.</p><p>Cuelinks: reported clicks, validated clicks, conversions and approved earnings.</p></div>
 </div>
 
 <div id="dash-team" class="dashpage hidden">
-<div class="panel"><h3>Four-founder workspace</h3><div class="tablewrap"><table><thead><tr><th>Role</th><th>Ownership</th><th>Weekly deliverable</th></tr></thead><tbody>
-<tr><td>Product research</td><td>Product discovery & verification</td><td>10 researched products</td></tr>
-<tr><td>Affiliate operations</td><td>Campaign rules & tracking</td><td>5–10 campaign checks</td></tr>
-<tr><td>Marketing strategy</td><td>Hooks, scripts & captions</td><td>10 hooks + 5 scripts</td></tr>
-<tr><td>AI creative production</td><td>AI visuals & editing</td><td>3–5 finished Reels</td></tr>
-</tbody></table></div></div>
+  <div class="panel"><h3>Four-founder workspace</h3><div class="tablewrap"><table><thead><tr><th>Role</th><th>Ownership</th><th>Weekly deliverable</th></tr></thead><tbody>
+    <tr><td>Product research</td><td>Product discovery & verification</td><td>10 researched products</td></tr>
+    <tr><td>Affiliate operations</td><td>Campaign rules & tracking</td><td>5–10 campaign checks</td></tr>
+    <tr><td>Marketing strategy</td><td>Hooks, scripts & captions</td><td>10 hooks + 5 scripts</td></tr>
+    <tr><td>AI creative production</td><td>AI visuals & editing</td><td>3–5 finished Reels</td></tr>
+  </tbody></table></div><p class="muted">Replace role labels with your four members' names when agreed.</p></div>
 </div>
+
 </div>
 </div>
 </div>
@@ -371,10 +368,10 @@ body{font-size:14px}
 </main>
 
 <footer class="footer">
-<strong>RUVANO</strong>
-<div class="tagline">Discover Beyond Ordinary.</div>
-<p>Independent product discovery. Some links may be affiliate links; we may earn a commission when eligible actions occur.</p>
-<p>© 2026 RUVANO · Discover Beyond Ordinary</p>
+  <strong>RUVANO</strong>
+  <div class="tagline">Discover Beyond Ordinary.</div>
+  <p>Independent product discovery. Some links may be affiliate links; we may earn a commission when eligible actions occur.</p>
+  <p>© 2026 RUVANO · Prototype website</p>
 </footer>
 </div>
 
@@ -384,240 +381,80 @@ const SUPABASE_URL="https://ysbedjngehceizszczpo.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_uNC5olABRR6-4UiGYJ8pAg_vO13fcgC";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null, dbProducts=[];
+const products=[
+{name:"Facial cleansing brush",cat:"Beauty",desc:"A skincare accessory concept; verify materials, suitability and seller claims.",price:"Check seller for current price",icon:"🫧"},
+{name:"Heatless curling set",cat:"Beauty",desc:"A hair styling accessory to research for materials and ease of use.",price:"Check seller for current price",icon:"🎀"},
+{name:"Resistance band set",cat:"Fitness",desc:"Compact exercise equipment; verify resistance levels and material quality.",price:"Check seller for current price",icon:"💪"},
+{name:"Adjustable skipping rope",cat:"Fitness",desc:"A simple fitness accessory; check handle quality and adjustability.",price:"Check seller for current price",icon:"🏃"},
+{name:"Multi-port USB-C hub",cat:"Tech",desc:"A compact way to add compatible ports to supported laptops.",price:"Check seller for current price",icon:"🔌"},
+{name:"Wireless earbuds",cat:"Tech",desc:"Audio accessories; verify battery, compatibility, warranty and seller.",price:"Check seller for current price",icon:"🎧"}
+];
 
-function esc(v){
-return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function card(p){
-const art=p.image_url
-?`<img src="${esc(p.image_url)}" alt="${esc(p.product_name)}" style="width:100%;height:150px;object-fit:contain;border-radius:13px;background:#f4f8fa;margin-bottom:14px">`
-:`<div class="product-art">✦</div>`;
-return `<article class="card">
-${art}
-<span class="pill">${esc(p.category).toUpperCase()}</span>
-<h3>${esc(p.product_name)}</h3>
-<p>${esc(p.description||"")}</p>
-<div class="cardfoot">
-<small class="muted">${p.price==null?"Check seller":"₹"+Number(p.price).toLocaleString("en-IN")}</small>
-<a class="linkbtn" href="${esc(p.affiliate_link)}" target="_blank" rel="noopener noreferrer">View product →</a>
-</div>
-</article>`;
-}
-
-async function loadPublicProducts(){
-const {data,error}=await sb.from("products")
-.select("id,product_name,category,price,image_url,description,affiliate_link,featured,created_at")
-.eq("status","published")
-.order("created_at",{ascending:false});
-
-if(error){console.error(error);return;}
-dbProducts=data||[];
-renderProducts();
-
-const featured=dbProducts.filter(p=>p.featured).slice(0,3);
-document.getElementById("homeProducts").innerHTML=
-(featured.length?featured:dbProducts.slice(0,3)).map(card).join("")
-||'<p class="muted">New discoveries coming soon.</p>';
-}
-
-function renderProducts(){
-const q=(document.getElementById("search")?.value||"").toLowerCase();
-const c=document.getElementById("category")?.value||"All";
-const list=dbProducts.filter(p=>
-(c==="All"||p.category===c)&&
-(p.product_name.toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q))
-);
-document.getElementById("productGrid").innerHTML=
-list.map(card).join("")||'<p class="muted">No matching products.</p>';
-}
-
-async function signInFounder(){
-const email=document.getElementById("loginEmail").value.trim();
-const password=document.getElementById("loginPassword").value;
-const msg=document.getElementById("authMessage");
-if(!email||!password){msg.textContent="Enter email and password.";return;}
-msg.textContent="Signing in…";
-const {data,error}=await sb.auth.signInWithPassword({email,password});
-if(error){msg.textContent=error.message;return;}
-currentUser=data.user;
-document.getElementById("loginPassword").value="";
-await updateAuthUI();
-}
-
-async function signOutFounder(){
-const {error}=await sb.auth.signOut();
-if(error){document.getElementById("authMessage").textContent=error.message;return;}
-currentUser=null;
-await updateAuthUI();
-}
-
-async function updateAuthUI(){
-const {data}=await sb.auth.getUser();
-currentUser=data.user;
-const yes=!!currentUser;
-document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);
-document.getElementById("logoutBtn").classList.toggle("hidden",!yes);
-document.getElementById("loginBtn").classList.toggle("hidden",yes);
-document.getElementById("loginEmail").disabled=yes;
-document.getElementById("loginPassword").classList.toggle("hidden",yes);
-document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";
-document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";
-if(yes)await loadAdminProducts();
-}
-
-async function loadAdminProducts(){
-const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});
-if(error){document.getElementById("productMessage").textContent=error.message;return;}
-document.getElementById("adminProductRows").innerHTML=(data||[]).map(p=>`
-<tr>
-<td>${esc(p.product_name)}</td>
-<td>${esc(p.category)}</td>
-<td>${p.price==null?"—":"₹"+Number(p.price).toLocaleString("en-IN")}</td>
-<td>${esc(p.status)}</td>
-<td>
-<button class="linkbtn" onclick="editProduct('${p.id}')">Edit</button>
-<button class="linkbtn" onclick="deleteProduct('${p.id}')">Delete</button>
-</td>
-</tr>`).join("")||'<tr><td colspan="5">No products yet.</td></tr>';
-}
-
-async function uploadImage(file){
-if(!file)return null;
-if(file.size>5*1024*1024)throw Error("Image must be 5 MB or smaller.");
-if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Use JPG, PNG or WebP.");
-const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-const path=`${crypto.randomUUID()}.${ext}`;
-const {error}=await sb.storage.from("product-images").upload(path,file,{cacheControl:"3600"});
-if(error)throw error;
-return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
-}
-
-document.getElementById("productForm").addEventListener("submit",async e=>{
-e.preventDefault();
-if(!currentUser)return;
-const msg=document.getElementById("productMessage");
-const btn=document.getElementById("saveProductBtn");
-btn.disabled=true;
-msg.textContent="Saving…";
-
-try{
-const id=document.getElementById("editingProductId").value;
-const file=document.getElementById("pImage").files[0];
-const payload={
-product_name:document.getElementById("pName").value.trim(),
-category:document.getElementById("pCategory").value,
-brand:document.getElementById("pBrand").value.trim()||null,
-price:document.getElementById("pPrice").value?Number(document.getElementById("pPrice").value):null,
-description:document.getElementById("pDescription").value.trim()||null,
-affiliate_link:document.getElementById("pAffiliate").value.trim(),
-original_link:document.getElementById("pOriginal").value.trim()||null,
-featured:document.getElementById("pFeatured").value==="true",
-status:document.getElementById("pStatus").value
-};
-
-if(file)payload.image_url=await uploadImage(file);
-if(!id)payload.created_by=currentUser.id;
-
-const {error}=id
-?await sb.from("products").update(payload).eq("id",id)
-:await sb.from("products").insert(payload);
-
-if(error)throw error;
-msg.textContent="Product saved successfully.";
-resetProductForm();
-await loadAdminProducts();
-await loadPublicProducts();
-
-}catch(err){
-msg.textContent=err.message||"Unable to save product.";
-}finally{
-btn.disabled=false;
-}
-});
-
-async function editProduct(id){
-const {data,error}=await sb.from("products").select("*").eq("id",id).single();
-if(error){document.getElementById("productMessage").textContent=error.message;return;}
-
-document.getElementById("editingProductId").value=data.id;
-document.getElementById("pName").value=data.product_name||"";
-document.getElementById("pCategory").value=data.category||"Beauty";
-document.getElementById("pBrand").value=data.brand||"";
-document.getElementById("pPrice").value=data.price??"";
-document.getElementById("pDescription").value=data.description||"";
-document.getElementById("pAffiliate").value=data.affiliate_link||"";
-document.getElementById("pOriginal").value=data.original_link||"";
-document.getElementById("pFeatured").value=String(!!data.featured);
-document.getElementById("pStatus").value=data.status||"draft";
-
-document.getElementById("productMessage").textContent="Editing "+data.product_name;
-document.getElementById("productForm").scrollIntoView({behavior:"smooth"});
-}
-
-async function deleteProduct(id){
-if(!confirm("Delete this product?"))return;
-const {error}=await sb.from("products").delete().eq("id",id);
-if(error){document.getElementById("productMessage").textContent=error.message;return;}
-await loadAdminProducts();
-await loadPublicProducts();
-}
-
-function resetProductForm(){
-document.getElementById("productForm").reset();
-document.getElementById("editingProductId").value="";
-document.getElementById("productMessage").textContent="";
-}
-
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function card(p){const art=p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.product_name)}" style="width:100%;height:150px;object-fit:contain;border-radius:13px;background:#f4f8fa;margin-bottom:14px">`:`<div class="product-art">✦</div>`;return `<article class="card">${art}<span class="pill">${esc(p.category).toUpperCase()}</span><h3>${esc(p.product_name)}</h3><p>${esc(p.description||"")}</p><div class="cardfoot"><small class="muted">${p.price==null?"Check seller":"₹"+Number(p.price).toLocaleString("en-IN")}</small><a class="linkbtn" href="${esc(p.affiliate_link)}" target="_blank" rel="noopener noreferrer">View product →</a></div></article>`;}
+async function loadPublicProducts(){const {data,error}=await sb.from("products").select("id,product_name,category,price,image_url,description,affiliate_link,featured,created_at").eq("status","published").order("created_at",{ascending:false});if(error){console.error(error);return;}dbProducts=data||[];renderProducts();const featured=dbProducts.filter(p=>p.featured).slice(0,3);document.getElementById("homeProducts").innerHTML=(featured.length?featured:dbProducts.slice(0,3)).map(card).join("")||'<p class="muted">New discoveries coming soon.</p>';}
+function renderProducts(){const q=(document.getElementById("search")?.value||"").toLowerCase(),c=document.getElementById("category")?.value||"All";const list=dbProducts.filter(p=>(c==="All"||p.category===c)&&(p.product_name.toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q)));document.getElementById("productGrid").innerHTML=list.map(card).join("")||'<p class="muted">No matching products.</p>';}
+async function signInFounder(){const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value,msg=document.getElementById("authMessage");if(!email||!password){msg.textContent="Enter email and password.";return;}msg.textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){msg.textContent=error.message;return;}currentUser=data.user;document.getElementById("loginPassword").value="";await updateAuthUI();}
+async function signOutFounder(){const {error}=await sb.auth.signOut();if(error){document.getElementById("authMessage").textContent=error.message;return;}currentUser=null;await updateAuthUI();}
+async function updateAuthUI(){const {data}=await sb.auth.getUser();currentUser=data.user;const yes=!!currentUser;document.getElementById("adminProductsPanel").classList.toggle("hidden",!yes);document.getElementById("logoutBtn").classList.toggle("hidden",!yes);document.getElementById("loginBtn").classList.toggle("hidden",yes);document.getElementById("loginEmail").disabled=yes;document.getElementById("loginPassword").classList.toggle("hidden",yes);document.getElementById("authStatus").textContent=yes?"SIGNED IN":"SIGNED OUT";document.getElementById("authMessage").textContent=yes?"Signed in to the founder workspace.":"";if(yes)await loadAdminProducts();}
+async function loadAdminProducts(){const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});if(error){document.getElementById("productMessage").textContent=error.message;return;}document.getElementById("adminProductRows").innerHTML=(data||[]).map(p=>`<tr><td>${esc(p.product_name)}</td><td>${esc(p.category)}</td><td>${p.research_score==null?"—":p.research_score+" / 35"}</td><td>${esc(p.approval_status||"draft")}</td><td>${esc(p.status)}</td><td><button class="linkbtn" onclick="editProduct('${p.id}')">Edit</button> <button class="linkbtn" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No products yet.</td></tr>';}
+async function uploadImage(file){if(!file)return null;if(file.size>5*1024*1024)throw Error("Image must be 5 MB or smaller.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Use JPG, PNG or WebP.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=`${crypto.randomUUID()}.${ext}`;const {error}=await sb.storage.from("product-images").upload(path,file,{cacheControl:"3600"});if(error)throw error;return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;}
+const scoreIds=["demand_score","problem_solving_score","visual_appeal_score","content_potential_score","price_attractiveness_score","trustworthiness_score","competition_opportunity_score"];
+const checkIds=["product_details_verified","seller_verified","price_verified","affiliate_campaign_verified","traffic_permissions_verified","claims_verified"];
+function updateResearchTotal(){const vals=scoreIds.map(id=>Number(document.getElementById(id).value)||0);document.getElementById("researchTotal").textContent=vals.reduce((a,b)=>a+b,0);}
+document.querySelectorAll(".scoreField").forEach(el=>el.addEventListener("input",updateResearchTotal));
+document.getElementById("productForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const msg=document.getElementById("productMessage"),btn=document.getElementById("saveProductBtn");btn.disabled=true;msg.textContent="Saving…";try{const id=document.getElementById("editingProductId").value,file=document.getElementById("pImage").files[0],scores=scoreIds.map(key=>{const raw=document.getElementById(key).value;return raw===""?null:Number(raw)}),checks=Object.fromEntries(checkIds.map(key=>[key,document.getElementById(key).checked])),approval=document.getElementById("pApprovalStatus").value,status=document.getElementById("pStatus").value,total=scores.every(v=>v!==null)?scores.reduce((a,b)=>a+b,0):null;
+if(scores.some(v=>v!==null&&(v<1||v>5||!Number.isInteger(v))))throw Error("Each research score must be a whole number from 1 to 5.");
+if(approval==="approved"&&(!scores.every(v=>v!==null)||!checkIds.every(key=>checks[key])))throw Error("To approve, complete all 7 research scores and all 6 verification checks.");
+if(status==="published"&&(approval!=="approved"||!checkIds.every(key=>checks[key])))throw Error("Publishing is locked. Set stage to Approved and complete every verification check first.");
+const payload={product_name:document.getElementById("pName").value.trim(),category:document.getElementById("pCategory").value,brand:document.getElementById("pBrand").value.trim()||null,price:document.getElementById("pPrice").value?Number(document.getElementById("pPrice").value):null,description:document.getElementById("pDescription").value.trim()||null,affiliate_link:document.getElementById("pAffiliate").value.trim(),original_link:document.getElementById("pOriginal").value.trim()||null,featured:document.getElementById("pFeatured").value==="true",status,approval_status:approval,research_score:total,review_notes:document.getElementById("pReviewNotes").value.trim()||null,...Object.fromEntries(scoreIds.map((key,i)=>[key,scores[i]])),...checks};
+if(file)payload.image_url=await uploadImage(file);if(!id)payload.created_by=currentUser.id;const {error}=id?await sb.from("products").update(payload).eq("id",id):await sb.from("products").insert(payload);if(error)throw error;msg.textContent="Product saved.";resetProductForm();await loadAdminProducts();await loadPublicProducts();}catch(err){msg.textContent=err.message||"Save failed.";}finally{btn.disabled=false;}});
+async function editProduct(id){const {data,error}=await sb.from("products").select("*").eq("id",id).single();if(error){document.getElementById("productMessage").textContent=error.message;return;}document.getElementById("editingProductId").value=data.id;for(const [field,value] of [["pName",data.product_name],["pCategory",data.category],["pBrand",data.brand||""],["pPrice",data.price??""],["pDescription",data.description||""],["pAffiliate",data.affiliate_link],["pOriginal",data.original_link||""],["pFeatured",String(!!data.featured)],["pStatus",data.status],["pApprovalStatus",data.approval_status||"draft"],["pReviewNotes",data.review_notes||""],...scoreIds.map(key=>[key,data[key]??""])])document.getElementById(field).value=value;checkIds.forEach(key=>document.getElementById(key).checked=!!data[key]);updateResearchTotal();document.getElementById("productForm").scrollIntoView({behavior:"smooth"});}
+async function deleteProduct(id){if(!confirm("Delete this product?"))return;const {error}=await sb.from("products").delete().eq("id",id);if(error){document.getElementById("productMessage").textContent=error.message;return;}await loadAdminProducts();await loadPublicProducts();}
+function resetProductForm(){document.getElementById("productForm").reset();document.getElementById("editingProductId").value="";document.getElementById("productMessage").textContent="";}
 function filterProducts(c){
-showView("products");
-document.getElementById("category").value=c;
+showView('products');
+document.getElementById('category').value=c;
 renderProducts();
 }
 
 function toggleMobileNav(){
-const nav=document.getElementById("topnav");
-const btn=document.getElementById("mobileMenuBtn");
-const open=nav.classList.toggle("mobile-open");
-btn.setAttribute("aria-expanded",String(open));
-btn.textContent=open?"Close ✕":"Menu ☰";
+const nav=document.getElementById('topnav');
+const btn=document.getElementById('mobileMenuBtn');
+const open=nav.classList.toggle('mobile-open');
+btn.setAttribute('aria-expanded',String(open));
+btn.textContent=open?'Close ✕':'Menu ☰';
 }
 
 function showView(id){
-document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-document.querySelectorAll("#topnav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
-const nav=document.getElementById("topnav");
-const btn=document.getElementById("mobileMenuBtn");
-nav.classList.remove("mobile-open");
-if(btn){btn.setAttribute("aria-expanded","false");btn.textContent="Menu ☰";}
-window.scrollTo({top:0,behavior:"smooth"});
+document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('#topnav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+const nav=document.getElementById('topnav');
+const btn=document.getElementById('mobileMenuBtn');
+nav.classList.remove('mobile-open');
+if(btn){btn.setAttribute('aria-expanded','false');btn.textContent='Menu ☰';}
+window.scrollTo({top:0,behavior:'smooth'});
 }
 
-document.querySelectorAll("#topnav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+document.querySelectorAll('#topnav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 
-document.querySelectorAll("[data-dash]").forEach(b=>b.onclick=()=>{
-document.querySelectorAll("[data-dash]").forEach(x=>x.classList.remove("active"));
-b.classList.add("active");
-document.querySelectorAll(".dashpage").forEach(x=>x.classList.add("hidden"));
-document.getElementById("dash-"+b.dataset.dash).classList.remove("hidden");
-document.getElementById("dashTitle").textContent=b.textContent.trim().replace(/^[◫⌕↗▣▥♙]\s*/,"");
+document.querySelectorAll('[data-dash]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-dash]').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+document.querySelectorAll('.dashpage').forEach(x=>x.classList.add('hidden'));
+document.getElementById('dash-'+b.dataset.dash).classList.remove('hidden');
+document.getElementById('dashTitle').textContent=b.textContent.trim().replace(/^[◫⌕↗▣▥♙]\s*/,'');
 });
 
 function filterTable(input,id){
 const q=input.value.toLowerCase();
-document.querySelectorAll("#"+id+" tbody tr").forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?"":"none");
+document.querySelectorAll('#'+id+' tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none');
 }
 
 loadPublicProducts();
-sb.auth.getSession().then(({data})=>{
-currentUser=data.session?.user||null;
-updateAuthUI();
-});
-sb.auth.onAuthStateChange((_event,session)=>{
-currentUser=session?.user||null;
-updateAuthUI();
-});
+sb.auth.getSession().then(({data})=>{currentUser=data.session?.user||null;updateAuthUI();});
+sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAuthUI();});
 </script>
 </body>
 </html>
