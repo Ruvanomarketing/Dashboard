@@ -538,6 +538,30 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
     <div class="tablewrap"><table><thead><tr><th>Date</th><th>Product</th><th>Views</th><th>Clicks</th><th>CTR</th><th>Conversions</th><th>Reported ₹</th><th>Validated ₹</th><th>Actions</th></tr></thead><tbody id="performanceRows"><tr><td colspan="9">Sign in to load performance.</td></tr></tbody></table></div>
   </div>
   <p class="muted">These figures are manually entered, not live integrations. Keep source reports so entries can be checked. CTR is calculated as outbound clicks divided by product views.</p>
+  <div class="panel" id="v21ReadinessPanel">
+    <div class="sectionhead" style="margin-top:0"><div><h3>V21 · Affiliate production readiness</h3><p class="muted">A founder-operated checklist for validating RUVANO before sending real affiliate traffic. Checklist progress is stored in this browser only.</p></div><span class="link-state" id="v21ReadinessBadge">Not reviewed</span></div>
+    <div class="stats">
+      <div class="stat"><small>Checks completed</small><strong id="v21Done">0 / 12</strong></div>
+      <div class="stat"><small>Completion</small><strong id="v21Percent">0%</strong></div>
+    </div>
+    <div style="height:8px;background:#e9eef2;border-radius:99px;overflow:hidden;margin:10px 0 16px"><div id="v21Progress" style="height:100%;width:0%;background:#18845f;border-radius:99px"></div></div>
+    <div id="v21Checklist" class="twocol">
+      <label><input type="checkbox" data-v21="account"> Cuelinks publisher account approved and profile details complete</label>
+      <label><input type="checkbox" data-v21="advertiser"> Advertiser programme is active and accepts India traffic</label>
+      <label><input type="checkbox" data-v21="social"> Instagram/social and organic traffic are permitted by programme terms</label>
+      <label><input type="checkbox" data-v21="link"> A real Cuelinks tracking URL has been generated for a test product</label>
+      <label><input type="checkbox" data-v21="redirect"> Tracking URL redirects to the intended merchant/product</label>
+      <label><input type="checkbox" data-v21="disclosure"> Affiliate disclosure is visible near affiliate recommendations</label>
+      <label><input type="checkbox" data-v21="privacy"> Privacy/cookie disclosures and applicable consent are reviewed</label>
+      <label><input type="checkbox" data-v21="mobile"> Product and affiliate-link flow tested on mobile</label>
+      <label><input type="checkbox" data-v21="click"> RUVANO outbound click event is recorded for the test product</label>
+      <label><input type="checkbox" data-v21="report"> Cuelinks dashboard/report checked for the test click (where available)</label>
+      <label><input type="checkbox" data-v21="conversion"> A test conversion/report row reconciled without inventing a sale</label>
+      <label><input type="checkbox" data-v21="support"> Cuelinks reporting/API/import capability confirmed with official documentation or support</label>
+    </div>
+    <div class="cuelinks-actions"><button type="button" onclick="resetV21Checklist()">Reset checklist</button><button type="button" onclick="exportV21Checklist()">Export checklist</button></div>
+    <p class="link-check-note">Checking a box is an internal acknowledgement, not independent verification. Do not mark programme permissions or attribution as confirmed without evidence from Cuelinks.</p>
+  </div>
   <div class="panel" id="v20ReportingPanel">
     <div class="sectionhead" style="margin-top:0"><div><h3>V20 · Affiliate reporting centre</h3><p class="muted">Generate downloadable CSV reports from the records currently stored in RUVANO. Data remains manually entered or captured by RUVANO; this does not fetch reports from Cuelinks.</p></div><button class="secondary" type="button" onclick="generateV20Reports()">Generate reports</button></div>
     <div class="stats">
@@ -1068,6 +1092,38 @@ async function deleteContentItem(id){
 
 let contentPerformanceCache=[];
 
+
+
+function updateV21Checklist(){
+  const items=[...document.querySelectorAll("[data-v21]")];
+  const done=items.filter(x=>x.checked).length,percent=Math.round(done/items.length*100);
+  document.getElementById("v21Done").textContent=done+" / "+items.length;
+  document.getElementById("v21Percent").textContent=percent+"%";
+  document.getElementById("v21Progress").style.width=percent+"%";
+  const badge=document.getElementById("v21ReadinessBadge");
+  badge.textContent=done===items.length?"Checklist complete":done===0?"Not reviewed":"In progress";
+  badge.classList.toggle("valid",done===items.length);
+  try{localStorage.setItem("ruvano_v21_readiness",JSON.stringify(items.map(x=>[x.dataset.v21,x.checked])));}catch(_){}
+}
+function loadV21Checklist(){
+  try{
+    const saved=JSON.parse(localStorage.getItem("ruvano_v21_readiness")||"[]");
+    const map=new Map(saved);
+    document.querySelectorAll("[data-v21]").forEach(x=>{x.checked=!!map.get(x.dataset.v21);});
+  }catch(_){}
+  updateV21Checklist();
+}
+function resetV21Checklist(){
+  if(!confirm("Reset all V21 readiness checks on this browser?"))return;
+  document.querySelectorAll("[data-v21]").forEach(x=>x.checked=false);updateV21Checklist();
+}
+function exportV21Checklist(){
+  const rows=[["Readiness check","Completed"],...([...document.querySelectorAll("[data-v21]")].map(x=>[x.parentElement.textContent.trim(),x.checked?"Yes":"No"]))];
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="ruvano-v21-readiness-checklist.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+document.addEventListener("change",e=>{if(e.target.matches("[data-v21]"))updateV21Checklist();});
 
 let v20ClickCache=[];
 function v20CsvCell(value){
