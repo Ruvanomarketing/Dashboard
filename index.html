@@ -77,6 +77,18 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 .tagline{color:#16b6a8;font-weight:750}
 .mobilemenu{display:none}
 
+
+/* V17 — Cuelinks affiliate link operations */
+.cuelinks-guide{background:linear-gradient(120deg,#effbf8,#f3f8ff);border:1px solid #cfece8;border-radius:15px;padding:16px;margin:14px 0}
+.cuelinks-guide h4{margin:0 0 7px;color:var(--navy)}
+.cuelinks-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.cuelinks-actions button,.cuelinks-actions a{border:1px solid #d5e5ec;background:#fff;color:var(--navy);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:750;text-decoration:none}
+.cuelinks-actions button:hover,.cuelinks-actions a:hover{background:var(--mint)}
+.link-state{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:4px 8px;font-size:11px;font-weight:800;background:#fff5e5;color:#94610c}
+.link-state.valid{background:#e8f7ef;color:#16734e}
+.link-check-note{font-size:12px;color:var(--muted);margin:8px 0 0}
+@media(max-width:600px){.cuelinks-guide{padding:13px}.cuelinks-actions>*{flex:1 1 auto;text-align:center}}
+
 /* Tablet */
 @media(max-width:850px){
   .topbar{height:66px;padding:0 18px;gap:10px}
@@ -395,6 +407,13 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 </div>
 
 <div id="dash-campaigns" class="dashpage hidden">
+  <div class="cuelinks-guide">
+    <h4>V17 · Cuelinks link operations</h4>
+    <p class="muted" style="margin:0">Manage Cuelinks-generated tracking links alongside your campaigns. Generate links inside your approved Cuelinks account, then save the exact tracking URL here. RUVANO does not authenticate with Cuelinks or verify commission attribution automatically.</p>
+    <div class="cuelinks-actions"><a href="https://www.cuelinks.com/" target="_blank" rel="noopener noreferrer">Open Cuelinks ↗</a><button type="button" onclick="showCuelinksHelp()">Link setup checklist</button></div>
+    <p class="link-check-note">Use only campaigns whose current advertiser terms permit your country, Instagram/social and organic traffic sources.</p>
+    <div id="cuelinksHelp" class="hidden" style="margin-top:12px"><ol style="margin:0;padding-left:20px"><li>Sign in to your Cuelinks publisher account.</li><li>Find an advertiser/program that accepts your traffic source and audience market.</li><li>Generate the affiliate tracking link using Cuelinks' own tools.</li><li>Paste the complete generated URL into the Tracking URL field below.</li><li>Save the campaign, then copy or open its link for a manual redirect check.</li><li>Check clicks, conversions and commissions in Cuelinks; enter confirmed figures in RUVANO's performance records.</li></ol></div>
+  </div>
   <div class="notice">Record campaign terms only after checking the advertiser's current terms inside your approved affiliate account. A saved campaign is not automatically verified by RUVANO.</div>
   <div class="panel">
     <h3 id="campaignFormHeading">＋ Add affiliate campaign</h3>
@@ -428,7 +447,7 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
   </div>
   <div class="panel">
     <div class="sectionhead" style="margin-top:0"><div><h3>Campaign register</h3><p class="muted">Manage advertiser terms, permissions and linked products.</p></div><button class="secondary" type="button" onclick="loadCampaigns()">Refresh</button></div>
-    <div class="tablewrap"><table><thead><tr><th>Advertiser / campaign</th><th>Product</th><th>Model</th><th>Eligibility</th><th>Status</th><th>Traffic</th><th>Actions</th></tr></thead><tbody id="campaignRows"><tr><td colspan="7">Sign in to load campaigns.</td></tr></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Advertiser / campaign</th><th>Product</th><th>Model</th><th>Eligibility</th><th>Status</th><th>Traffic</th><th>Tracking link</th><th>Actions</th></tr></thead><tbody id="campaignRows"><tr><td colspan="8">Sign in to load campaigns.</td></tr></tbody></table></div>
   </div>
 </div>
 
@@ -771,16 +790,36 @@ async function loadCampaignProducts(){
 async function loadCampaigns(){
   if(!currentUser)return;
   const body=document.getElementById("campaignRows");
-  body.innerHTML='<tr><td colspan="7">Loading campaigns…</td></tr>';
+  body.innerHTML='<tr><td colspan="8">Loading campaigns…</td></tr>';
   await loadCampaignProducts();
   const {data,error}=await sb.from("affiliate_campaigns").select("*,products(product_name)").order("created_at",{ascending:false});
-  if(error){body.innerHTML='<tr><td colspan="7">Could not load campaigns.</td></tr>';document.getElementById("campaignMessage").textContent=error.message;return;}
+  if(error){body.innerHTML='<tr><td colspan="8">Could not load campaigns.</td></tr>';document.getElementById("campaignMessage").textContent=error.message;return;}
   campaignCache=data||[];
   body.innerHTML=campaignCache.map(c=>{
     const traffic=[c.instagram_allowed?"Instagram":null,c.social_allowed?"Social":null,c.organic_allowed?"Organic":null].filter(Boolean).join(", ")||"Not recorded";
-    return `<tr><td><strong>${esc(c.advertiser_name)}</strong><br><span class="muted">${esc(c.campaign_name)}</span><br><small>${esc(c.network)}${c.campaign_id?" · "+esc(c.campaign_id):""}</small></td><td>${esc(c.products?.product_name||"—")}</td><td>${esc(c.payment_model)}</td><td>${esc(c.eligibility_status)}</td><td>${esc(c.campaign_status)}</td><td>${esc(traffic)}</td><td><button class="linkbtn" type="button" onclick="editCampaign('${c.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteCampaign('${c.id}')">Delete</button></td></tr>`;
-  }).join("")||'<tr><td colspan="7">No campaigns recorded yet. Add the first verified campaign above.</td></tr>';
+    const safeLink=safeAffiliateUrl(c.tracking_url);
+    const linkCell=safeLink?`<span class="link-state valid">URL saved</span><div class="cuelinks-actions"><button type="button" onclick="copyCampaignLink('${c.id}')">Copy</button><button type="button" onclick="openCampaignLink('${c.id}')">Open ↗</button></div>`:`<span class="link-state">No link</span>`;
+    return `<tr><td><strong>${esc(c.advertiser_name)}</strong><br><span class="muted">${esc(c.campaign_name)}</span><br><small>${esc(c.network)}${c.campaign_id?" · "+esc(c.campaign_id):""}</small></td><td>${esc(c.products?.product_name||"—")}</td><td>${esc(c.payment_model)}</td><td>${esc(c.eligibility_status)}</td><td>${esc(c.campaign_status)}</td><td>${esc(traffic)}</td><td>${linkCell}</td><td><button class="linkbtn" type="button" onclick="editCampaign('${c.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteCampaign('${c.id}')">Delete</button></td></tr>`;
+  }).join("")||'<tr><td colspan="8">No campaigns recorded yet. Add the first verified campaign above.</td></tr>';
 }
+
+function safeAffiliateUrl(value){
+  if(!value)return null;
+  try{const u=new URL(value);if(u.protocol!=="https:"&&u.protocol!=="http:")return null;return u.href;}catch(_){return null;}
+}
+function showCuelinksHelp(){document.getElementById("cuelinksHelp").classList.toggle("hidden");}
+function copyCampaignLink(id){
+  const c=campaignCache.find(x=>x.id===id),url=safeAffiliateUrl(c?.tracking_url);
+  if(!url){alert("No valid tracking URL is saved for this campaign.");return;}
+  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>alert("Tracking URL copied.")).catch(()=>prompt("Copy this tracking URL:",url));}
+  else prompt("Copy this tracking URL:",url);
+}
+function openCampaignLink(id){
+  const c=campaignCache.find(x=>x.id===id),url=safeAffiliateUrl(c?.tracking_url);
+  if(!url){alert("No valid tracking URL is saved for this campaign.");return;}
+  window.open(url,"_blank","noopener,noreferrer");
+}
+
 function resetCampaignForm(){
   document.getElementById("campaignForm").reset();
   document.getElementById("editingCampaignId").value="";
@@ -799,6 +838,8 @@ document.getElementById("campaignForm").addEventListener("submit",async e=>{
   const eligibility=document.getElementById("cEligibility").value,status=document.getElementById("cStatus").value;
   if(status==="active"&&eligibility!=="verified"){msg.textContent="A campaign must be marked Verified before it can be Active.";return;}
   const country=document.getElementById("cCountry").value.trim();
+  const trackingInput=document.getElementById("cTrackingUrl").value.trim();
+  if(trackingInput&&!safeAffiliateUrl(trackingInput)){msg.textContent="Enter a complete HTTP or HTTPS tracking URL.";return;}
   if(!country){msg.textContent="Enter the campaign's permitted country or market.";return;}
   btn.disabled=true;msg.textContent="Saving campaign…";
   const payload={
