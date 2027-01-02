@@ -500,6 +500,11 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 
 <div id="dash-analytics" class="dashpage hidden">
   <div class="panel">
+    <div class="panel" style="margin-bottom:16px">
+      <div class="sectionhead" style="margin-top:0"><div><h3>V18 · Website outbound click tracking</h3><p class="muted">Click events recorded when visitors select a published product's affiliate link. These are RUVANO website click counts, not confirmed Cuelinks-attributed clicks.</p></div><button class="secondary" type="button" onclick="loadAffiliateClickSummary()">Refresh clicks</button></div>
+      <div class="stats"><div class="stat"><small>Recorded website clicks</small><strong id="v18TotalClicks">—</strong></div><div class="stat"><small>Tracked products</small><strong id="v18TrackedProducts">—</strong></div></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Product</th><th>Website clicks</th></tr></thead><tbody id="v18ClickRows"><tr><td colspan="2">Sign in and refresh to load click totals.</td></tr></tbody></table></div>
+    </div>
     <div class="sectionhead" style="margin-top:0"><div><h3>Product performance overview</h3><p class="muted">Manually enter figures from your website, Instagram and Cuelinks reports.</p></div><button class="secondary" type="button" onclick="loadPerformance()">Refresh</button></div>
     <div class="stats">
       <div class="stat"><small>Product views</small><strong id="perfViews">0</strong><small>Recorded views</small></div>
@@ -681,7 +686,29 @@ const products=[
 ];
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function card(p){const art=p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.product_name)}" style="width:100%;height:150px;object-fit:contain;border-radius:13px;background:#f4f8fa;margin-bottom:14px">`:`<div class="product-art">✦</div>`;return `<article class="card">${art}<span class="pill">${esc(p.category).toUpperCase()}</span><h3>${esc(p.product_name)}</h3><p>${esc(p.description||"")}</p><div class="cardfoot"><small class="muted">${p.price==null?"Check seller":"₹"+Number(p.price).toLocaleString("en-IN")}</small><a class="linkbtn" href="${esc(p.affiliate_link)}" target="_blank" rel="noopener noreferrer">View product →</a></div></article>`;}
+function card(p){const art=p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.product_name)}" style="width:100%;height:150px;object-fit:contain;border-radius:13px;background:#f4f8fa;margin-bottom:14px">`:`<div class="product-art">✦</div>`;return `<article class="card">${art}<span class="pill">${esc(p.category).toUpperCase()}</span><h3>${esc(p.product_name)}</h3><p>${esc(p.description||"")}</p><div class="cardfoot"><small class="muted">${p.price==null?"Check seller":"₹"+Number(p.price).toLocaleString("en-IN")}</small><a class="linkbtn" href="${esc(p.affiliate_link)}" target="_blank" rel="noopener noreferrer" onclick="recordAffiliateClick(event,'${p.id}')">View product →</a></div></article>`;}
+
+async function recordAffiliateClick(event,productId){
+  // Do not block navigation if the analytics insert fails.
+  try{
+    const payload={product_id:productId,source_page:location.pathname||"/"};
+    const result=await sb.from("affiliate_click_events").insert(payload);
+    if(result.error)console.warn("Affiliate click was not recorded:",result.error.message);
+  }catch(err){console.warn("Affiliate click tracking unavailable:",err);}
+}
+async function loadAffiliateClickSummary(){
+  const total=document.getElementById("v18TotalClicks"),tracked=document.getElementById("v18TrackedProducts"),rows=document.getElementById("v18ClickRows");
+  if(!currentUser){rows.innerHTML='<tr><td colspan="2">Sign in to view click analytics.</td></tr>';return;}
+  total.textContent="…";tracked.textContent="…";
+  const {data,error}=await sb.from("affiliate_click_events").select("product_id,products(product_name)");
+  if(error){total.textContent="—";tracked.textContent="—";rows.innerHTML=`<tr><td colspan="2">${esc(error.message)}</td></tr>`;return;}
+  const counts=new Map();
+  (data||[]).forEach(x=>{const key=x.product_id;const entry=counts.get(key)||{name:x.products?.product_name||"Deleted product",count:0};entry.count++;counts.set(key,entry);});
+  const sorted=[...counts.values()].sort((a,b)=>b.count-a.count);
+  total.textContent=String((data||[]).length);tracked.textContent=String(sorted.length);
+  rows.innerHTML=sorted.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.count.toLocaleString()}</td></tr>`).join("")||'<tr><td colspan="2">No website affiliate clicks recorded yet.</td></tr>';
+}
+
 async function loadPublicProducts(){const {data,error}=await sb.from("products").select("id,product_name,category,price,image_url,description,affiliate_link,featured,created_at").eq("status","published").order("created_at",{ascending:false});if(error){console.error(error);return;}dbProducts=data||[];renderProducts();const featured=dbProducts.filter(p=>p.featured).slice(0,3);document.getElementById("homeProducts").innerHTML=(featured.length?featured:dbProducts.slice(0,3)).map(card).join("")||'<p class="muted">New discoveries coming soon.</p>';}
 function renderProducts(){const q=(document.getElementById("search")?.value||"").toLowerCase(),c=document.getElementById("category")?.value||"All";const list=dbProducts.filter(p=>(c==="All"||p.category===c)&&(p.product_name.toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q)));document.getElementById("productGrid").innerHTML=list.map(card).join("")||'<p class="muted">No matching products.</p>';}
 async function signInFounder(){const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value,msg=document.getElementById("authMessage");if(!email||!password){msg.textContent="Enter email and password.";return;}msg.textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){msg.textContent=error.message;return;}currentUser=data.user;document.getElementById("loginPassword").value="";await updateAuthUI();}
