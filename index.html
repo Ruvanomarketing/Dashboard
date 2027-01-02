@@ -539,6 +539,29 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
   </div>
   <p class="muted">These figures are manually entered, not live integrations. Keep source reports so entries can be checked. CTR is calculated as outbound clicks divided by product views.</p>
   <div class="panel">
+    <div class="sectionhead" style="margin-top:0"><div><h3>V19 · Affiliate conversion ledger</h3><p class="muted">Manually reconcile conversion and commission rows against your Cuelinks publisher reports. This is not an automatic Cuelinks import.</p></div><button class="secondary" type="button" onclick="loadConversionLedger()">Refresh</button></div>
+    <div class="stats">
+      <div class="stat"><small>Reported conversions</small><strong id="v19Conversions">0</strong></div>
+      <div class="stat"><small>Pending commission</small><strong id="v19Pending">₹0.00</strong></div>
+      <div class="stat"><small>Approved commission</small><strong id="v19Approved">₹0.00</strong></div>
+    </div>
+    <form id="conversionLedgerForm">
+      <input type="hidden" id="v19EditId">
+      <div class="twocol">
+        <label>Product<br><select class="input" id="v19Product" required><option value="">Select product</option></select></label>
+        <label>Conversion date<br><input class="input" id="v19Date" type="date" required></label>
+        <label>Cuelinks transaction/reference ID<br><input class="input" id="v19Reference" maxlength="160" placeholder="Reference from report (if available)"></label>
+        <label>Conversion status<br><select class="input" id="v19Status"><option>Pending</option><option>Approved</option><option>Rejected</option><option>Paid</option></select></label>
+        <label>Reported commission (₹)<br><input class="input" id="v19Reported" type="number" min="0" step="0.01" value="0" required></label>
+        <label>Validated commission (₹)<br><input class="input" id="v19Validated" type="number" min="0" step="0.01" value="0" required></label>
+      </div>
+      <label>Source / reconciliation notes<br><textarea class="input" id="v19Notes" rows="2" placeholder="Cuelinks report date, advertiser, adjustment, payout note…"></textarea></label>
+      <div class="actions"><button type="submit" class="primary">Save conversion</button><button type="button" class="secondary" onclick="resetConversionLedgerForm()">Clear</button></div>
+      <p id="v19Message" class="muted"></p>
+    </form>
+    <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Product</th><th>Reference</th><th>Status</th><th>Reported</th><th>Validated</th><th>Actions</th></tr></thead><tbody id="v19Rows"><tr><td colspan="7">Sign in and refresh to load conversion records.</td></tr></tbody></table></div>
+  </div>
+  <div class="panel">
     <div class="sectionhead" style="margin-top:0"><div><h3>Content performance overview</h3><p class="muted">Manually record figures from Instagram Insights or the relevant platform analytics.</p></div><button class="secondary" type="button" onclick="loadContentPerformance()">Refresh</button></div>
     <div class="stats">
       <div class="stat"><small>Total reach</small><strong id="cpReach">0</strong><small>Recorded reach</small></div>
@@ -763,6 +786,7 @@ async function loadPerformance(){
 function resetPerformanceForm(){
   document.getElementById("performanceForm").reset();
   document.getElementById("perfDate").value=localDateValue();
+  if(document.getElementById("v19Date"))document.getElementById("v19Date").value=localDateValue();
   ["perfProductViews","perfOutboundClicks","perfConversionsInput","perfReportedInput","perfValidatedInput"].forEach(id=>document.getElementById(id).value="0");
   document.getElementById("performanceMessage").textContent="";
 }
@@ -1027,6 +1051,60 @@ async function deleteContentItem(id){
 }
 
 let contentPerformanceCache=[];
+
+let conversionLedgerCache=[];
+async function loadConversionLedger(){
+  const body=document.getElementById("v19Rows");
+  if(!currentUser){body.innerHTML='<tr><td colspan="7">Sign in to view conversion records.</td></tr>';return;}
+  const sel=document.getElementById("v19Product");
+  const {data:products}=await sb.from("products").select("id,product_name").order("product_name");
+  sel.innerHTML='<option value="">Select product</option>'+(products||[]).map(p=>`<option value="${p.id}">${esc(p.product_name)}</option>`).join("");
+  const {data,error}=await sb.from("affiliate_conversion_ledger").select("id,product_id,conversion_date,reference_id,status,reported_commission,validated_commission,notes,products(product_name)").order("conversion_date",{ascending:false}).limit(500);
+  if(error){body.innerHTML=`<tr><td colspan="7">${esc(error.message)}</td></tr>`;return;}
+  conversionLedgerCache=data||[];
+  const pending=conversionLedgerCache.filter(x=>x.status==="Pending").reduce((s,x)=>s+Number(x.reported_commission||0),0);
+  const approved=conversionLedgerCache.filter(x=>["Approved","Paid"].includes(x.status)).reduce((s,x)=>s+Number(x.validated_commission||0),0);
+  document.getElementById("v19Conversions").textContent=String(conversionLedgerCache.filter(x=>x.status!=="Rejected").length);
+  document.getElementById("v19Pending").textContent=moneyINR(pending);
+  document.getElementById("v19Approved").textContent=moneyINR(approved);
+  body.innerHTML=conversionLedgerCache.map(x=>`<tr><td>${esc(x.conversion_date)}</td><td>${esc(x.products?.product_name||"Product")}</td><td>${esc(x.reference_id||"—")}</td><td>${esc(x.status)}</td><td>${moneyINR(x.reported_commission)}</td><td>${moneyINR(x.validated_commission)}</td><td><button class="linkbtn" type="button" onclick="editConversionLedger('${x.id}')">Edit</button> <button class="linkbtn" type="button" onclick="deleteConversionLedger('${x.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="7">No conversion records yet.</td></tr>';
+}
+function resetConversionLedgerForm(){
+  document.getElementById("conversionLedgerForm").reset();
+  document.getElementById("v19EditId").value="";
+  document.getElementById("v19Date").value=localDateValue();
+  document.getElementById("v19Reported").value="0";
+  document.getElementById("v19Validated").value="0";
+  document.getElementById("v19Message").textContent="";
+}
+function editConversionLedger(id){
+  const x=conversionLedgerCache.find(r=>r.id===id);if(!x)return;
+  document.getElementById("v19EditId").value=x.id;
+  document.getElementById("v19Product").value=x.product_id;
+  document.getElementById("v19Date").value=x.conversion_date;
+  document.getElementById("v19Reference").value=x.reference_id||"";
+  document.getElementById("v19Status").value=x.status;
+  document.getElementById("v19Reported").value=x.reported_commission||0;
+  document.getElementById("v19Validated").value=x.validated_commission||0;
+  document.getElementById("v19Notes").value=x.notes||"";
+}
+async function deleteConversionLedger(id){
+  if(!confirm("Delete this conversion record?"))return;
+  const {error}=await sb.from("affiliate_conversion_ledger").delete().eq("id",id);
+  if(error){alert(error.message);return;}await loadConversionLedger();
+}
+document.getElementById("conversionLedgerForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();const msg=document.getElementById("v19Message");
+  if(!currentUser){msg.textContent="Sign in first.";return;}
+  const reported=Number(document.getElementById("v19Reported").value),validated=Number(document.getElementById("v19Validated").value);
+  if(validated>reported){msg.textContent="Validated commission cannot exceed reported commission.";return;}
+  const payload={product_id:document.getElementById("v19Product").value,conversion_date:document.getElementById("v19Date").value,reference_id:document.getElementById("v19Reference").value.trim()||null,status:document.getElementById("v19Status").value,reported_commission:reported,validated_commission:validated,notes:document.getElementById("v19Notes").value.trim()};
+  const id=document.getElementById("v19EditId").value;
+  const result=id?await sb.from("affiliate_conversion_ledger").update(payload).eq("id",id):await sb.from("affiliate_conversion_ledger").insert(payload);
+  if(result.error){msg.textContent=result.error.message;return;}
+  msg.textContent="Conversion record saved.";resetConversionLedgerForm();await loadConversionLedger();
+});
+
 async function loadContentPerformance(){
   if(!currentUser)return;
   const rows=document.getElementById("contentPerformanceRows");
