@@ -538,6 +538,22 @@ th{color:#71899a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
     <div class="tablewrap"><table><thead><tr><th>Date</th><th>Product</th><th>Views</th><th>Clicks</th><th>CTR</th><th>Conversions</th><th>Reported ₹</th><th>Validated ₹</th><th>Actions</th></tr></thead><tbody id="performanceRows"><tr><td colspan="9">Sign in to load performance.</td></tr></tbody></table></div>
   </div>
   <p class="muted">These figures are manually entered, not live integrations. Keep source reports so entries can be checked. CTR is calculated as outbound clicks divided by product views.</p>
+  <div class="panel" id="v20ReportingPanel">
+    <div class="sectionhead" style="margin-top:0"><div><h3>V20 · Affiliate reporting centre</h3><p class="muted">Generate downloadable CSV reports from the records currently stored in RUVANO. Data remains manually entered or captured by RUVANO; this does not fetch reports from Cuelinks.</p></div><button class="secondary" type="button" onclick="generateV20Reports()">Generate reports</button></div>
+    <div class="stats">
+      <div class="stat"><small>Product performance rows</small><strong id="v20PerfRows">—</strong></div>
+      <div class="stat"><small>Conversion records</small><strong id="v20ConversionRows">—</strong></div>
+      <div class="stat"><small>Reported commission</small><strong id="v20ReportedTotal">—</strong></div>
+      <div class="stat"><small>Validated commission</small><strong id="v20ValidatedTotal">—</strong></div>
+    </div>
+    <div class="cuelinks-actions">
+      <button type="button" onclick="exportV20CSV('performance')">Export product performance CSV</button>
+      <button type="button" onclick="exportV20CSV('conversions')">Export conversions CSV</button>
+      <button type="button" onclick="exportV20CSV('clicks')">Export website clicks CSV</button>
+      <button type="button" onclick="exportV20CSV('summary')">Export summary CSV</button>
+    </div>
+    <p id="v20ReportMessage" class="muted">Generate reports to refresh the summary and prepare exports.</p>
+  </div>
   <div class="panel">
     <div class="sectionhead" style="margin-top:0"><div><h3>V19 · Affiliate conversion ledger</h3><p class="muted">Manually reconcile conversion and commission rows against your Cuelinks publisher reports. This is not an automatic Cuelinks import.</p></div><button class="secondary" type="button" onclick="loadConversionLedger()">Refresh</button></div>
     <div class="stats">
@@ -1051,6 +1067,49 @@ async function deleteContentItem(id){
 }
 
 let contentPerformanceCache=[];
+
+
+let v20ClickCache=[];
+function v20CsvCell(value){
+  const s=String(value??"");
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+function v20Download(filename,rows){
+  if(!rows.length){document.getElementById("v20ReportMessage").textContent="There are no records to export for this report.";return;}
+  const csv=rows.map(row=>row.map(v20CsvCell).join(",")).join("\r\n");
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+async function generateV20Reports(){
+  if(!currentUser){document.getElementById("v20ReportMessage").textContent="Sign in first.";return;}
+  document.getElementById("v20ReportMessage").textContent="Refreshing report data…";
+  await Promise.all([loadPerformance(),loadConversionLedger(),loadAffiliateClickSummary()]);
+  const {data,error}=await sb.from("affiliate_click_events").select("id,product_id,source_page,created_at,products(product_name)").order("created_at",{ascending:false}).limit(5000);
+  if(error){document.getElementById("v20ReportMessage").textContent="Click export unavailable: "+error.message;v20ClickCache=[];}
+  else v20ClickCache=data||[];
+  const perf=performanceRowsCache||[], conv=conversionLedgerCache||[];
+  const reported=conv.reduce((s,x)=>s+Number(x.reported_commission||0),0);
+  const validated=conv.reduce((s,x)=>s+Number(x.validated_commission||0),0);
+  document.getElementById("v20PerfRows").textContent=String(perf.length);
+  document.getElementById("v20ConversionRows").textContent=String(conv.length);
+  document.getElementById("v20ReportedTotal").textContent=moneyINR(reported);
+  document.getElementById("v20ValidatedTotal").textContent=moneyINR(validated);
+  document.getElementById("v20ReportMessage").textContent="Report data refreshed. Choose an export below.";
+}
+function exportV20CSV(kind){
+  const perf=performanceRowsCache||[],conv=conversionLedgerCache||[],clicks=v20ClickCache||[];
+  if(kind==="performance"){
+    v20Download("ruvano-product-performance.csv",[["Report date","Product","Views","Outbound clicks","Conversions","Reported earnings INR","Validated earnings INR","Notes"],...perf.map(x=>[x.report_date,x.products?.product_name,x.product_views,x.outbound_clicks,x.conversions,x.reported_earnings,x.validated_earnings,x.notes])]);
+  }else if(kind==="conversions"){
+    v20Download("ruvano-affiliate-conversions.csv",[["Conversion date","Product","Reference ID","Status","Reported commission INR","Validated commission INR","Notes"],...conv.map(x=>[x.conversion_date,x.products?.product_name,x.reference_id,x.status,x.reported_commission,x.validated_commission,x.notes])]);
+  }else if(kind==="clicks"){
+    v20Download("ruvano-website-affiliate-clicks.csv",[["Created at","Product","Product ID","Source page"],...clicks.map(x=>[x.created_at,x.products?.product_name,x.product_id,x.source_page])]);
+  }else if(kind==="summary"){
+    const perfTotals=perf.reduce((a,x)=>({views:a.views+Number(x.product_views||0),clicks:a.clicks+Number(x.outbound_clicks||0),conversions:a.conversions+Number(x.conversions||0),reported:a.reported+Number(x.reported_earnings||0),validated:a.validated+Number(x.validated_earnings||0)}),{views:0,clicks:0,conversions:0,reported:0,validated:0});
+    v20Download("ruvano-affiliate-summary.csv",[["Metric","Value"],["Product performance records",perf.length],["Website click events",clicks.length],["Product views",perfTotals.views],["Recorded outbound clicks",perfTotals.clicks],["Manually reported conversions",perfTotals.conversions],["Reported commission INR",conv.reduce((s,x)=>s+Number(x.reported_commission||0),0)],["Validated commission INR",conv.reduce((s,x)=>s+Number(x.validated_commission||0),0)]]);
+  }
+}
 
 let conversionLedgerCache=[];
 async function loadConversionLedger(){
